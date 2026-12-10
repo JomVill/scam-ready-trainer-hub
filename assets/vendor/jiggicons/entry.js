@@ -14,5 +14,7 @@ import bell from './icons/bell.js';
 import phone from './icons/phone.js';
 import lightbulb from './icons/lightbulb.js';
 import headphones from './icons/headphones.js';
-register(book, clock, calendar, laptop, folder, megaphone, trophy, lock, eye, door, bell, phone, lightbulb, headphones);
+import heart from './icons/heart.js';
+import handshake from './icons/handshake.js';
+register(heart, handshake, book, clock, calendar, laptop, folder, megaphone, trophy, lock, eye, door, bell, phone, lightbulb, headphones);
 define();

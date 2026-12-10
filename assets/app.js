@@ -75,6 +75,7 @@
     openDrive: ["Open in Drive", "Buksan sa Drive"],
     vidNote: ["Video not playing? Open it in Drive, or ask the folder owner to share it as \"Anyone with the link\".",
               "Hindi nagpe-play ang video? Buksan sa Drive, o hilingin sa may-ari na i-share bilang \"Anyone with the link\"."],
+    prepShort: ["Express prep", "Express prep"],
     prepTitle: ["Express Training prep", "Paghahanda sa Express Training"],
     allModules: ["All module files", "Lahat ng module files"],
     quickRun: ["Slide by slide cues and a 60 minute timer", "Cues bawat slide at 60 minutong timer"],
@@ -225,12 +226,34 @@
       </section>`;
   }
 
+  const MOD_ICON = ["lightbulb", "eye", "lock", "bell", "heart", "handshake", "book"];
   function study() {
     const done = store.get("study", {});
     const ids = [...K.modules.map(m => "m" + m.n), ...K.prep.map(p => p.id)];
     const n = ids.filter(id => done[id]).length;
+    const total = K.modules.length + 1;
+    const step = Math.min(Math.max(store.get("studyStep", 1), 1), total);
     const tick = (id, label) => `<label class="tick"><input type="checkbox" data-study="${id}" ${done[id] ? "checked" : ""}><span>${u("doneLbl")}</span><span class="sr">: ${esc(label)}</span></label>`;
     const ftype = { guide: "Guide", focus: "PH", ind: "Solo", grp: "Group" };
+    const row = (name, sub, act) => `<li><div><b>${name}</b><span>${sub}</span></div><div class="row-act">${act}</div></li>`;
+    const names = [...K.modules.map(m => m.name), u("prepShort")];
+    let body;
+    if (step <= K.modules.length) {
+      const m = K.modules[step - 1], id = "m" + m.n, title = `${u("moduleWord")} ${m.n}: ${m.name}`;
+      body = `
+        <h2 class="wiz-h">${esc(m.name)}${m.express ? ` <span class="tag">${u("express")}</span>` : ""}</h2>
+        <p class="wiz-p">${t(m.about)}</p>
+        <div id="v${m.n}" class="vslot">
+          <button class="play" data-video="${m.video}" data-slot="v${m.n}"><span class="tri" aria-hidden="true"></span>${u("watch")}</button>
+          <a class="small" href="${drive(m.video)}" ${ext}>${u("openDrive")}</a>
+        </div>
+        <ul class="rows big">${m.files.map(f => row(u(f[0]), f[2] ? esc(f[2]) : "", `<a class="btn alt" href="${drive(f[1])}" ${ext}>${u("open")}</a>`)).join("")}</ul>
+        <div class="wiz-done ${done[id] ? "isdone" : ""}">${tick(id, title)}</div>`;
+    } else {
+      body = `
+        <h2 class="wiz-h">${u("prepTitle")}</h2>
+        <ul class="rows big">${K.prep.map(p => row(t(p.title), `${t(p.what)} ${p.mins} min.`, `${p.url ? `<a class="btn alt" href="${p.url}" ${ext}>${u("open")}</a>` : `<a class="btn alt" href="#/run">${u("run")}</a>`}${tick(p.id, L(p.title))}`)).join("")}</ul>`;
+    }
     return `
       <section class="pagehead">
         <div>
@@ -242,39 +265,20 @@
           <p><b>${n}</b> / ${ids.length} ${u("done")}</p>
         </div>
       </section>
-      <ol class="syllabus">${K.modules.map(m => {
-        const id = "m" + m.n, title = `${u("moduleWord")} ${m.n}: ${m.name}`;
+      <ol class="stepper wide" style="--n:${total}" aria-label="${u("studyTitle")}">${names.map((nm, i) => {
+        const ok = i < K.modules.length ? done["m" + K.modules[i].n] : K.prep.every(p => done[p.id]);
         return `
-        <li class="${done[id] ? "isdone" : ""}">
-          <span class="big-n">${m.n}</span>
-          <div class="body">
-            <div class="head">
-              <h2>${esc(m.name)}${m.express ? ` <span class="tag">${u("express")}</span>` : ""}</h2>
-              ${tick(id, title)}
-            </div>
-            <p>${t(m.about)}</p>
-            <div id="v${m.n}" class="vslot">
-              <button class="play" data-video="${m.video}" data-slot="v${m.n}"><span class="tri" aria-hidden="true"></span>${u("watch")}</button>
-              <a class="small" href="${drive(m.video)}" ${ext}>${u("openDrive")}</a>
-            </div>
-            <ul class="files">${m.files.map(f => `<li><a href="${drive(f[1])}" ${ext}><span>${ftype[f[0]] || ""}</span>${u(f[0])}${f[2] ? ": " + esc(f[2]) : ""}</a></li>`).join("")}</ul>
-          </div>
-        </li>`;
-      }).join("")}</ol>
-      <p class="small muted">${u("vidNote")} <a href="${K.modulesFolder}" ${ext}>${u("allModules")}</a></p>
-      <h2 class="h-sec">${u("prepTitle")}</h2>
-      <ol class="syllabus prep">${K.prep.map((p, i) => `
-        <li class="${done[p.id] ? "isdone" : ""}">
-          <span class="big-n">${String.fromCharCode(65 + i)}</span>
-          <div class="body">
-            <div class="head">
-              <h3>${t(p.title)}</h3>
-              ${tick(p.id, L(p.title))}
-            </div>
-            <p>${t(p.what)} <span class="muted">${p.mins} min.</span>
-            ${p.url ? `<a href="${p.url}" ${ext}>${u("open")}</a>` : `<a href="#/run">${u("run")}</a>`}</p>
-          </div>
-        </li>`).join("")}</ol>`;
+        <li class="jh ${i + 1 === step ? "cur" : ""} ${ok ? "past" : ""}"><button data-sstep="${i + 1}" ${i + 1 === step ? 'aria-current="step"' : ""}><span class="dot">${ok ? "&#10003;" : i + 1}</span><span class="nm">${ji(MOD_ICON[i], 18)}<span>${esc(nm)}</span></span></button></li>`;
+      }).join("")}
+      </ol>
+      <section class="wiz">
+        <p class="kicker">${u("stepWord")} ${step} ${u("of")} ${total}</p>
+        ${body}
+        <div class="wiz-nav">
+          ${step > 1 ? `<button class="btn alt" data-sstep="${step - 1}">${u("back")}</button>` : "<span></span>"}
+          ${step < total ? `<button class="btn big" data-sstep="${step + 1}">${u("next")}</button>` : `<a class="btn big" href="#/kit">${u("planTitle")}</a>`}
+        </div>
+      </section>`;
   }
 
   function kit() {
@@ -473,6 +477,7 @@
     if (b.dataset.lang) { lang = b.dataset.lang; store.set("lang", lang); render(true); return; }
     if (!$app.contains(b)) return;
     if (b.dataset.aud) { pref.audience = b.dataset.aud; store.set("pref", pref); render(true); }
+    if (b.dataset.sstep) { store.set("studyStep", +b.dataset.sstep); render(false); return; }
     if (b.dataset.step) { store.set("kitStep", +b.dataset.step); render(false); return; }
     if (b.dataset.mode) { pref.mode = b.dataset.mode; store.set("pref", pref); render(true); }
     if (b.dataset.toggle) { const p = document.getElementById("p" + b.dataset.toggle); p.hidden = !p.hidden; b.setAttribute("aria-expanded", !p.hidden); }

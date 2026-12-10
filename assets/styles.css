@@ -395,7 +395,7 @@ footer{border-top:1px solid var(--rule)}
 @media (max-width:700px){.door{min-height:230px}.door-art{width:96px;bottom:16px;right:16px}}
 
 /* Wizard */
-.stepper{list-style:none;margin:0 auto 32px;padding:0;max-width:760px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.stepper{list-style:none;margin:0 auto 32px;padding:0;max-width:760px;display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr))}
 .stepper li{position:relative}
 .stepper li::before{content:"";position:absolute;top:19px;left:-50%;right:50%;height:3px;background:var(--rule)}
 .stepper li:first-child::before{display:none}
@@ -453,3 +453,17 @@ p,.muted{text-wrap:pretty}
 .soundbtn jigg-icon svg{width:16px;height:16px}
 .langsw{padding:2px}
 .langsw button{min-height:26px;padding:3px 10px;font-size:.78rem}
+
+.stepper.wide{max-width:980px}
+.stepper.wide .nm{font-size:.82rem}
+.wiz-h{font-size:1.6rem;font-weight:500;margin:0 0 8px;letter-spacing:-.01em}
+.wiz-p{margin:0 0 20px;color:var(--soft)}
+.wiz-done{margin-top:20px}
+.row-act{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+@media (max-width:600px){
+  .stepper.wide .cur .nm{left:50%;transform:translateX(-50%)}
+  .stepper.wide li:last-child.cur .nm{left:auto;right:0;transform:none}
+  .stepper.wide li:first-child.cur .nm{left:0;transform:none}
+  .stepper.wide .dot{width:36px;height:36px}
+  .stepper.wide li::before{top:17px}
+}
