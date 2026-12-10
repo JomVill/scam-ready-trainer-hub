@@ -83,7 +83,8 @@
     watch: ["Watch the module video", "Panoorin ang module video"], watchSub: ["Loads from Google Drive", "Galing sa Google Drive"],
     files: ["Files", "Files"], studyProgress: ["Your progress", "Progress mo"],
     stepsLeft: ["Express modules first: 2 and 4 are what you will teach.", "Unahin ang Express modules: 2 at 4 ang ituturo mo."],
-    min: ["min", "min"], online2: ["Online", "Online"],
+    min: ["min", "min"], minutes: ["Minutes", "Minuto"], modulesWord: ["Modules", "Modules"], startsAt: ["Starts", "Simula"],
+    overrun: ["Script timings add up to {n} min. Use Short on time to fit 60.", "{n} min ang kabuuan ng script timings. Gamitin ang Kulang sa oras para magkasya sa 60."],
     footer: ["Scam Ready ASEAN is a programme of the ASEAN Foundation with support from Google.org, implemented in the Philippines by SmartCT. Curriculum by the Internet Society (ISOC), enhanced by the Global Cyber Alliance (GCA). Used under license. For Master Trainers. Verify hotline numbers before each session.",
              "Ang Scam Ready ASEAN ay programa ng ASEAN Foundation, with support from Google.org, at ipinapatupad sa Pilipinas ng SmartCT. Curriculum ng Internet Society (ISOC), pinahusay ng Global Cyber Alliance (GCA). Used under license. Para sa Master Trainers. I-verify ang hotlines bago ang bawat session."]
   };
@@ -92,135 +93,135 @@
   let pref = store.get("pref", { audience: null, mode: null });
 
   // ---------- Views ----------
+  const PART_TONE = ["ink", "blue", "blue", "yellow", "green", "yellow", "green", "ink"];
+  const clock = m => `${String(m).padStart(2, "0")}:00`;
+  const starts = () => { let c = 0; return K.parts.map(p => { const s = c; c += p.min; return s; }); };
+
   function home() {
     if (!pref.audience || !pref.mode) return onboarding();
     const a = K.audiences.find(x => x.id === pref.audience);
-    const q = (href, icon, key, sub) => `<a href="${href}"><i aria-hidden="true">${icon}</i><b>${u(key)}</b><span>${u(sub)}</span></a>`;
+    const online = pref.mode === "online";
     return `
-      <section class="card hero">
-        <p class="eyebrow">${u("nextSession")}</p>
-        <h1>${esc(a.name)} &middot; ${pref.mode === "online" ? u("online2") : u("f2f")}</h1>
-        <p><span class="chip">Module 2 &middot; Identify</span><span class="chip">Module 4 &middot; Respond &amp; Report</span><span class="chip">60 ${u("min")}</span></p>
-        <p>${u("twoSkills")}</p>
-        <div class="row">
-          <a class="btn big" href="${drive(a.decks[pref.mode])}" ${ext}>${u("openDeck")} &#8599;</a>
-          <button class="btn alt" data-act="reset">${u("change")}</button>
+      <section class="intro">
+        <div>
+          <p class="kicker">${u("nextSession")}</p>
+          <h1>${esc(a.name)}, ${online ? "online" : u("f2f").toLowerCase()}</h1>
+          <p class="lede">${u("twoSkills")}</p>
+          <div class="actions">
+            <a class="btn" href="${drive(a.decks[pref.mode])}" ${ext}>${u("openDeck")}</a>
+            <a class="btn line" href="#/run">${u("run")}</a>
+            <button class="link" data-act="reset">${u("change")}</button>
+          </div>
         </div>
-        <p class="tip"><b>${u("tip")}:</b> ${t(a.tip)}</p>
+        <dl class="figs">
+          <div><dt>${u("minutes")}</dt><dd>60</dd></div>
+          <div><dt>${u("slides")}</dt><dd>${online ? 47 : 49}</dd></div>
+          <div><dt>${u("modulesWord")}</dt><dd>2 + 4</dd></div>
+        </dl>
       </section>
-      <nav class="quick" aria-label="Shortcuts">
-        ${q("#/run", "&#9201;", "run", "quickRun")}
-        ${q("#/study", "&#9654;", "study", "quickStudy")}
-        ${q("#/keys", "&#10003;", "keys", "quickKeys")}
-        ${q("#/hotlines", "&#9742;", "hotlines", "quickHot")}
-        ${q("#/checklist", "&#9744;", "checklist", "quickCheck")}
-      </nav>
-      <h2 class="section-title">${u("attitudes")}</h2>
-      <div class="grid g4">${K.attitudes.map(x => `
-        <div class="att ${x.id}">
-          <h3>${x.name}</h3>
-          <ul>${x.points.map(p => `<li>${t(p)}</li>`).join("")}</ul>
-          <em>${t(x.line)}</em>
-        </div>`).join("")}</div>
-      <div class="card" style="margin-top:var(--s4)">
-        <h2>${u("glance")}</h2>
-        ${timeline()}
-      </div>`;
-  }
-
-  function onboarding() {
-    const step = pref.audience ? 2 : 1;
-    return `
-      <div class="card onboard">
-        <div class="steps" aria-hidden="true"><span class="${pref.audience ? "on" : ""}"></span><span class="${pref.mode ? "on" : ""}"></span></div>
-        <p class="eyebrow">${u("step")} ${step} ${u("of")} 2</p>
-        <h1>${u("welcome")}</h1>
-        <p class="muted">${u("welcomeSub")}</p>
-        <p class="notice">${u("newKit")}</p>
-        <div class="q"><h3><span class="num">1</span>${u("language")}</h3>
-        <div class="seg">
-          <button data-lang="en" aria-pressed="${lang === "en"}" class="${lang === "en" ? "on" : ""}">English</button>
-          <button data-lang="tl" aria-pressed="${lang === "tl"}" class="${lang === "tl" ? "on" : ""}">Taglish</button>
-        </div>
-        </div>
-        <div class="q"><h3><span class="num">2</span>${u("audience")}</h3>
-        <div class="choices">${K.audiences.map(a => `<button data-aud="${a.id}" aria-pressed="${pref.audience === a.id}" class="${pref.audience === a.id ? "on" : ""}">${a.name}</button>`).join("")}</div></div>
-        <div class="q"><h3><span class="num">3</span>${u("how")}</h3>
-        <div class="choices">
-          <button data-mode="online" aria-pressed="${pref.mode === "online"}" class="${pref.mode === "online" ? "on" : ""}">${u("online")}</button>
-          <button data-mode="f2f" aria-pressed="${pref.mode === "f2f"}" class="${pref.mode === "f2f" ? "on" : ""}">${u("f2f")}</button>
-        </div></div>
-        <div class="row" style="margin-top:var(--s5)">
-          <button class="btn big" data-act="go" ${pref.audience && pref.mode ? "" : "disabled"}>${u("go")}</button>
-        </div>
-      </div>`;
+      ${timeline()}
+      <p class="tipline"><b>${u("tip")}.</b> ${t(a.tip)}</p>
+      <section class="atts" aria-label="${u("attitudes")}">
+        <h2>${u("attitudes")}</h2>
+        <div class="att-row">${K.attitudes.map(x => `
+          <div class="att ${x.id}">
+            <h3>${x.name}</h3>
+            <p class="att-line">${t(x.line)}</p>
+            <ul>${x.points.map(p => `<li>${t(p)}</li>`).join("")}</ul>
+          </div>`).join("")}</div>
+      </section>`;
   }
 
   function timeline() {
-    const colors = ["#14324f", "#3a86c8", "#5aa2dc", "#f2a541", "#2f9e6b", "#f2a541", "#e0563b", "#14324f"];
-    return `<div class="bar">${K.parts.map((p, i) => `<span title="${esc(p.name)} ${p.min} min" style="width:${p.min / 60 * 100}%;background:${colors[i]}"></span>`).join("")}</div>
-      <div class="table-wrap"><table style="margin-top:10px"><tr><th>${u("part")}</th><th>${u("slides")}</th><th>${u("time")}</th></tr>
-      ${K.parts.map(p => `<tr><td>${esc(p.name)}</td><td>${p.slides}</td><td>${p.min} min</td></tr>`).join("")}</table></div>`;
+    const st = starts(), total = K.parts.reduce((n, p) => n + p.min, 0);
+    return `
+      <section class="tl" aria-label="${u("glance")}">
+        <div class="tl-bar">${K.parts.map((p, i) => `
+          <a href="#/run" class="seg-${PART_TONE[i]} ${p.min < 5 ? "thin" : ""}" style="flex:${p.min} 1 0" title="${esc(p.name)}, ${p.min} min">
+            <span class="t">${clock(st[i])}</span>
+            <span class="nm">${esc(p.name)}</span>
+            <span class="mn">${p.min} min &middot; ${u("slides").toLowerCase()} ${esc(p.slides)}</span>
+          </a>`).join("")}
+        </div>
+        <div class="tl-scale" aria-hidden="true">${Array.from({ length: Math.floor(total / 10) + 1 }, (_, k) => k * 10).map(m => `<span style="left:${m / total * 100}%">${m}</span>`).join("")}</div>
+        <ul class="tl-key">
+          <li><i class="seg-blue"></i>Module 2, Identify</li>
+          <li><i class="seg-green"></i>Module 4, Respond &amp; Report</li>
+          <li><i class="seg-yellow"></i>Checkpoint</li>
+          ${total > 60 ? `<li>${u("overrun").replace("{n}", total)}</li>` : ""}
+        </ul>
+      </section>`;
+  }
+
+  function onboarding() {
+    const opt = (attr, val, on, label) => `<button data-${attr}="${val}" aria-pressed="${on}" class="opt ${on ? "on" : ""}">${label}</button>`;
+    return `
+      <section class="setup">
+        <h1>${u("welcome")}</h1>
+        <p class="lede">${u("welcomeSub")}</p>
+        <fieldset><legend>${u("language")}</legend>
+          <div class="opts two">${opt("lang", "en", lang === "en", "English")}${opt("lang", "tl", lang === "tl", "Taglish")}</div></fieldset>
+        <fieldset><legend>${u("audience")}</legend>
+          <div class="opts">${K.audiences.map(a => opt("aud", a.id, pref.audience === a.id, a.name)).join("")}</div></fieldset>
+        <fieldset><legend>${u("how")}</legend>
+          <div class="opts two">${opt("mode", "online", pref.mode === "online", u("online"))}${opt("mode", "f2f", pref.mode === "f2f", u("f2f"))}</div></fieldset>
+        <div class="actions">
+          <button class="btn" data-act="go" ${pref.audience && pref.mode ? "" : "disabled"}>${u("go")}</button>
+          <span class="muted small">${u("newKit")}</span>
+        </div>
+      </section>`;
   }
 
   function study() {
     const done = store.get("study", {});
     const ids = [...K.modules.map(m => "m" + m.n), ...K.prep.map(p => p.id)];
     const n = ids.filter(id => done[id]).length;
-    const pct = Math.round(n / ids.length * 100);
-    const tick = (id, label) => `<label class="tick"><input type="checkbox" data-study="${id}" ${done[id] ? "checked" : ""} aria-label="${u("doneLbl")}: ${esc(label)}"> ${u("doneLbl")}</label>`;
+    const tick = (id, label) => `<label class="tick"><input type="checkbox" data-study="${id}" ${done[id] ? "checked" : ""}><span>${u("doneLbl")}</span><span class="sr">: ${esc(label)}</span></label>`;
+    const ftype = { guide: "Guide", focus: "PH", ind: "Solo", grp: "Group" };
     return `
-      <div class="page-head">
-        <h1>${u("studyTitle")}</h1>
-        <p class="muted">${u("studySub")}</p>
-      </div>
-      <div class="card progress">
-        <div class="ring" style="--p:${pct}" role="img" aria-label="${n} / ${ids.length} ${u("done")}"><b>${pct}%</b></div>
-        <div class="grow">
-          <p class="eyebrow">${u("studyProgress")}</p>
-          <b>${n} / ${ids.length} ${u("done")}</b>
-          <p class="small muted" style="margin:4px 0 0">${u("stepsLeft")}</p>
+      <section class="pagehead">
+        <div>
+          <h1>${u("studyTitle")}</h1>
+          <p class="lede">${u("studySub")}</p>
         </div>
-        <a class="btn alt sm" href="${K.modulesFolder}" ${ext}>${u("allModules")} &#8599;</a>
-      </div>
-      ${K.modules.map(m => {
+        <div class="cells" role="img" aria-label="${n} / ${ids.length} ${u("done")}">
+          <div class="cells-row">${ids.map(id => `<i class="${done[id] ? "on" : ""}"></i>`).join("")}</div>
+          <p><b>${n}</b> / ${ids.length} ${u("done")}</p>
+        </div>
+      </section>
+      <ol class="syllabus">${K.modules.map(m => {
         const id = "m" + m.n, title = `${u("moduleWord")} ${m.n}: ${m.name}`;
         return `
-        <article class="card module ${m.express ? "express" : ""} ${done[id] ? "isdone" : ""}">
-          <div class="num" aria-hidden="true">${done[id] ? "&#10003;" : m.n}</div>
-          <div>
-            <div class="module-top">
-              <div>
-                <h2>${esc(title)}</h2>
-                ${m.express ? `<span class="badge express">${u("express")}</span>` : ""}
-              </div>
+        <li class="${done[id] ? "isdone" : ""}">
+          <span class="big-n">${m.n}</span>
+          <div class="body">
+            <div class="head">
+              <h2>${esc(m.name)}${m.express ? ` <span class="tag">${u("express")}</span>` : ""}</h2>
               ${tick(id, title)}
             </div>
-            <p style="margin-top:8px">${t(m.about)}</p>
-            <div id="v${m.n}">
-              <button class="poster" data-video="${m.video}" data-slot="v${m.n}">
-                <span class="play" aria-hidden="true">&#9654;</span>
-                <span><b>${u("watch")}</b><small>${u("watchSub")}</small></span>
-              </button>
+            <p>${t(m.about)}</p>
+            <div id="v${m.n}" class="vslot">
+              <button class="play" data-video="${m.video}" data-slot="v${m.n}"><span class="tri" aria-hidden="true"></span>${u("watch")}</button>
+              <a class="small" href="${drive(m.video)}" ${ext}>${u("openDrive")}</a>
             </div>
-            <p class="small muted" style="margin:0">${u("vidNote")} <a href="${drive(m.video)}" ${ext}>${u("openDrive")}</a></p>
-            <div class="files" aria-label="${u("files")}">${m.files.map(f => `<a href="${drive(f[1])}" ${ext}><i>${f[0] === "guide" ? "Guide" : f[0] === "focus" ? "PH" : "Sheet"}</i>${u(f[0])}${f[2] ? ": " + esc(f[2]) : ""}</a>`).join("")}</div>
+            <ul class="files">${m.files.map(f => `<li><a href="${drive(f[1])}" ${ext}><span>${ftype[f[0]] || ""}</span>${u(f[0])}${f[2] ? ": " + esc(f[2]) : ""}</a></li>`).join("")}</ul>
           </div>
-        </article>`;
-      }).join("")}
-      <h2 class="section-title">${u("prepTitle")}</h2>
-      ${K.prep.map((p, i) => `
-        <article class="card module ${done[p.id] ? "isdone" : ""}">
-          <div class="num" aria-hidden="true">${done[p.id] ? "&#10003;" : i + 1}</div>
-          <div>
-            <div class="module-top">
-              <h3>${t(p.title)} <span class="muted small" style="font-weight:400">&middot; ${p.mins} min</span></h3>
+        </li>`;
+      }).join("")}</ol>
+      <p class="small muted">${u("vidNote")} <a href="${K.modulesFolder}" ${ext}>${u("allModules")}</a></p>
+      <h2 class="h-sec">${u("prepTitle")}</h2>
+      <ol class="syllabus prep">${K.prep.map((p, i) => `
+        <li class="${done[p.id] ? "isdone" : ""}">
+          <span class="big-n">${String.fromCharCode(65 + i)}</span>
+          <div class="body">
+            <div class="head">
+              <h3>${t(p.title)}</h3>
               ${tick(p.id, L(p.title))}
             </div>
-            <p style="margin-top:6px">${t(p.what)}</p>
-            ${p.url ? `<a class="btn alt sm" href="${p.url}" ${ext}>${u("open")} &#8599;</a>` : `<a class="btn alt sm" href="#/run">${u("run")}</a>`}
+            <p>${t(p.what)} <span class="muted">${p.mins} min.</span>
+            ${p.url ? `<a href="${p.url}" ${ext}>${u("open")}</a>` : `<a href="#/run">${u("run")}</a>`}</p>
           </div>
-        </article>`).join("")}`;
+        </li>`).join("")}</ol>`;
   }
 
   function kit() {
@@ -256,17 +257,17 @@
     return `
       <div class="run-head page-head">
         <div><h1>${u("run")}</h1><p class="muted">${u("runSub")} ${f2f ? u("f2fShown") : ""}</p></div>
-        <div class="card no-print timer-card" role="timer" aria-label="Session timer">
+        <div class="no-print timer-card" role="timer" aria-label="Session timer">
           <div class="timer" id="t">${fmt(tLeft)}</div>
           <div class="row" style="justify-content:center;margin:6px 0 0">
             <button class="btn" data-act="tstart">${tId ? u("pause") : u("start")}</button><button class="btn alt" data-act="treset">${u("reset")}</button>
           </div>
         </div>
       </div>
-      <details class="card"><summary><b>${u("short")}</b></summary><ul>${K.shortOnTime.map(s => `<li>${t(s)}</li>`).join("")}</ul></details>
+      <details class="short"><summary>${u("short")}</summary><ul>${K.shortOnTime.map(s => `<li>${t(s)}</li>`).join("")}</ul></details>
       ${K.parts.map((p, i) => `
-        <div class="card part">
-          <button class="part-head" data-toggle="${i}" aria-expanded="true" aria-controls="p${i}"><h2>${esc(p.name)}</h2><span class="muted small">${u("slides")} ${p.slides} &middot; ${p.min} min <span class="chev" aria-hidden="true">&#9662;</span></span></button>
+        <div class="card part tone-${PART_TONE[i]}">
+          <button class="part-head" data-toggle="${i}" aria-expanded="true" aria-controls="p${i}"><span class="clock">${clock(starts()[i])}</span><h2>${esc(p.name)}</h2><span class="muted small">${u("slides")} ${p.slides} &middot; ${p.min} min <span class="chev" aria-hidden="true">&#9662;</span></span></button>
           <div id="p${i}" class="part-body">
           ${p.items.map(it => `
             <div class="slide"><div class="n">${it.s}</div><div>
