@@ -17,7 +17,7 @@
   const L = v => (v && typeof v === "object" && !Array.isArray(v)) ? (v[lang] ?? v.en) : v;
   const t = v => esc(L(v));
   const UI = {
-    home: ["Home", "Home"], study: ["Study path", "Pag-aaral"], kit: ["Session kit", "Session kit"],
+    home: ["Home", "Home"], study: ["Learn", "Pag-aaral"], kit: ["Run a session", "Session"],
     run: ["Run of show", "Daloy ng session"], keys: ["Answer keys", "Mga sagot"], checklist: ["Checklist", "Checklist"],
     hotlines: ["Hotlines", "Hotlines"],
     nextSession: ["Your next session", "Ang susunod mong session"],
@@ -63,7 +63,7 @@
     not1326: ["A call to 1326 is not a criminal complaint. Do both and keep every case number.", "Ang pagtawag sa 1326 ay hindi pa criminal complaint. Gawin pareho at itago ang case numbers."],
     byType: ["Where to report by scam type", "Saan ire-report ayon sa klase ng scam"], scam: ["Scam", "Scam"], reportTo: ["Report to", "I-report sa"],
     always: ["Always: save the evidence, call 1326, and contact your bank or e-wallet if money moved.", "Lagi: i-save ang ebidensya, tumawag sa 1326, at kontakin ang bangko o e-wallet kung may napadalang pera."],
-    studyTitle: ["Study path", "Pag-aaral"],
+    studyTitle: ["Learn the lessons", "Aralin ang lessons"],
     studySub: ["Work through the six Training of Trainers modules, then prep for the Express Training. Tick each step when done.",
                "Tapusin ang anim na Training of Trainers modules, tapos maghanda para sa Express Training. I-tick ang bawat hakbang kapag tapos na."],
     done: ["done", "tapos"], doneLbl: ["Done", "Tapos"],
@@ -96,11 +96,18 @@
     l2t: ["Read the Master Trainer guide", "Basahin ang Master Trainer guide"], l2b: ["Plus the Philippine country focus and worksheets.", "Kasama ang Philippine country focus at worksheets."],
     l3t: ["Do a practice run", "Mag-practice run"], l3b: ["Read the script and click through the deck once.", "Basahin ang script at i-browse ang deck nang isang beses."],
     learnGo: ["Start the study path", "Simulan ang pag-aaral"], learnGoOn: ["Continue the study path", "Ituloy ang pag-aaral"],
-    planTitle: ["Plan and run a session", "Magplano at magpatakbo ng session"],
-    planBody: ["Tell the hub who you are training and how. It lines up the right deck, then walks you through the session.", "Sabihin kung sino ang tuturuan mo at paano. Ihahanda ng hub ang tamang deck at gagabayan ka sa session."],
+    planTitle: ["Run a session", "Magpatakbo ng session"],
+    planBody: ["Pick who you are training and how. The hub lines up the right deck and walks you through the 60 minutes.", "Sabihin kung sino ang tuturuan mo at paano. Ihahanda ng hub ang tamang deck at gagabayan ka sa session."],
     p1t: ["Get your deck and handouts", "Kunin ang deck at handouts"], p1b: ["then make your own copy.", "tapos gumawa ng sariling kopya."], p1b0: ["Choose your audience above first.", "Piliin muna ang audience sa itaas."],
     p2t: ["Follow the run of show", "Sundan ang run of show"], p2b: ["Slide by slide cues with a 60-minute timer.", "Cues bawat slide at may 60-minutong timer."],
     p3t: ["Tick the checklist", "I-tick ang checklist"], p3b: ["Before you start and after you finish.", "Bago magsimula at pagkatapos."],
+    homeQ: ["What do you need today?", "Ano ang kailangan mo ngayon?"],
+    homeSub: ["Tools for Scam Ready ASEAN Master Trainers.", "Mga gamit para sa Scam Ready ASEAN Master Trainers."],
+    learnShort: ["Six module videos and guides", "Anim na module videos at guides"],
+    planShort: ["Deck, script, timer and checklist", "Deck, script, timer at checklist"],
+    startHere: ["Start here if you are new", "Dito magsimula kung bago ka"], openKit: ["Pick your audience", "Piliin ang audience"],
+    pickFirst: ["Pick both to get your deck.", "Piliin pareho para makuha ang deck."],
+    f1: ["Read the script", "Basahin ang script"], f3: ["Red flags, Scam or Legit, card sort", "Red flags, Scam or Legit, card sort"],
     choose: ["Choose...", "Pumili..."],
     planGo: ["Open the session kit", "Buksan ang session kit"],
     prepare: ["Prepare", "Paghahanda"], during: ["During the session", "Habang nasa session"], afterwards: ["Before and after", "Bago at pagkatapos"],
@@ -119,75 +126,25 @@
   const starts = () => { let c = 0; return K.parts.map(p => { const s = c; c += p.min; return s; }); };
 
   function home() {
-    const a = K.audiences.find(x => x.id === pref.audience);
-    const ready = !!(a && pref.mode);
-    const online = pref.mode !== "f2f";
     const done = store.get("study", {});
-    const ids = [...K.modules.map(m => "m" + m.n), ...K.prep.map(p => p.id)];
-    const n = ids.filter(id => done[id]).length;
-    const step = (num, title, body) => `<li><span class="sn">${num}</span><div><b>${title}</b><p>${body}</p></div></li>`;
+    const total = K.modules.length + K.prep.length;
+    const n = Object.values(done).filter(Boolean).length;
     return `
-      <section class="welcome">
-        <h1>${u("homeTitle")}</h1>
-        <p class="lede">${u("homeLede")}</p>
-        <p class="muted">${u("homeAsk")}</p>
-      </section>
-
-      <section class="paths">
-        <article class="path learn">
-          <p class="path-k">${u("pathA")}</p>
-          <h2>${u("learnTitle")}</h2>
-          <p>${u("learnBody")}</p>
-          <ol class="steps3">
-            ${step(1, u("l1t"), u("l1b"))}
-            ${step(2, u("l2t"), u("l2b"))}
-            ${step(3, u("l3t"), u("l3b"))}
-          </ol>
-          <div class="path-foot">
-            <a class="btn" href="#/study">${n ? u("learnGoOn") : u("learnGo")}</a>
-            <span class="muted small">${n} / ${ids.length} ${u("done")}</span>
-          </div>
-        </article>
-
-        <article class="path plan">
-          <p class="path-k">${u("pathB")}</p>
-          <h2>${u("planTitle")}</h2>
-          <p>${u("planBody")}</p>
-          <div class="picker">
-            <label for="sel-aud">${u("audience")}
-              <select id="sel-aud" data-pick="audience"><option value="">${u("choose")}</option>${K.audiences.map(x => `<option value="${x.id}" ${pref.audience === x.id ? "selected" : ""}>${x.name}</option>`).join("")}</select></label>
-            <label for="sel-mode">${u("how")}
-              <select id="sel-mode" data-pick="mode"><option value="">${u("choose")}</option><option value="online" ${pref.mode === "online" ? "selected" : ""}>${u("online")}</option><option value="f2f" ${pref.mode === "f2f" ? "selected" : ""}>${u("f2f")}</option></select></label>
-          </div>
-          <ol class="steps3">
-            ${step(1, u("p1t"), ready ? `<a href="${drive(a.decks[pref.mode])}" ${ext}>${u("openDeck")}</a>, ${u("p1b")}` : u("p1b0"))}
-            ${step(2, u("p2t"), u("p2b"))}
-            ${step(3, u("p3t"), u("p3b"))}
-          </ol>
-          <div class="path-foot">
-            <a class="btn" href="#/kit">${u("planGo")}</a>
-            <a class="link" href="#/run">${u("run")}</a>
-            <a class="link" href="#/checklist">${u("checklist")}</a>
-          </div>
-        </article>
-      </section>
-
-      <section class="about">
-        <h2>${u("glance")}</h2>
-        <p class="muted">${u("twoSkills")}</p>
-        ${timeline()}
-      </section>
-
-      <section class="atts" aria-label="${u("attitudes")}">
-        <h2>${u("attitudes")}</h2>
-        ${lang === "en" ? `<p class="muted">${u("attNote")}</p>` : ""}
-        <div class="att-row">${K.attitudes.map(x => `
-          <div class="att ${x.id}">
-            <h3>${x.name}</h3>
-            ${lang === "en" && x.gloss ? `<p class="att-gloss">${esc(x.gloss)}</p>` : ""}
-            <p class="att-line">${t(x.line)}</p>
-            <ul>${x.points.map(p => `<li>${t(p)}</li>`).join("")}</ul>
-          </div>`).join("")}</div>
+      <section class="home">
+        <h1>${u("homeQ")}</h1>
+        <p class="lede">${u("homeSub")}</p>
+        <div class="doors">
+          <a class="door learn" href="#/study">
+            <span class="door-t">${u("learnTitle")}</span>
+            <span class="door-s">${u("learnShort")}</span>
+            <span class="door-go">${n ? `${n} / ${total} ${u("done")}` : u("startHere")} <span aria-hidden="true">&rarr;</span></span>
+          </a>
+          <a class="door plan" href="#/kit">
+            <span class="door-t">${u("planTitle")}</span>
+            <span class="door-s">${u("planShort")}</span>
+            <span class="door-go">${u("openKit")} <span aria-hidden="true">&rarr;</span></span>
+          </a>
+        </div>
       </section>`;
   }
 
@@ -284,31 +241,64 @@
   }
 
   function kit() {
+    const a = K.audiences.find(x => x.id === pref.audience);
+    const ready = !!(a && pref.mode);
+    const sel = (id, key, opts) => `<label for="${id}">${u(key)}<select id="${id}" data-pick="${key === "audience" ? "audience" : "mode"}"><option value="">${u("choose")}</option>${opts}</select></label>`;
     return `
-      <div class="page-head"><h1>${u("kit")}</h1>
-      <p class="notice">${u("viewOnly")}</p></div>
-      <div class="card">
-        <h2>${u("decks")}</h2>
-        <div class="table-wrap"><table><tr><th>${u("audienceCol")}</th><th>Online (47 slides)</th><th>${u("f2f")} (49 slides)</th></tr>
-        ${K.audiences.map(a => `<tr${a.id === pref.audience ? ' class="mine"' : ""}><td><b>${a.name}</b></td>
-          <td><a href="${drive(a.decks.online)}" target="_blank" rel="noopener">${u("openDeckShort")}</a></td>
-          <td><a href="${drive(a.decks.f2f)}" target="_blank" rel="noopener">${u("openDeckShort")}</a></td></tr>`).join("")}
-        </table></div></div>
-        <p class="small"><a href="${K.script}" target="_blank" rel="noopener">${u("scriptLink")}</a> &middot;
-        <a href="${K.folder}" target="_blank" rel="noopener">${u("kitFolder")}</a></p>
-      </div>
-      <div class="card">
-        <h2>${u("worksheets")}</h2>
-        <div class="table-wrap"><table><tr><th>${u("material")}</th><th>${u("when")}</th><th></th></tr>
-        ${K.printables.map(p => `<tr><td>${esc(p.name)}</td><td>${t(p.use)}</td><td><a href="${drive(p.id)}" target="_blank" rel="noopener">${u("openPdf")}</a></td></tr>`).join("")}
-        </table></div>
-      </div>
-      <div class="card">
-        <h2>${u("linksPaste")}</h2>
-        <div class="table-wrap"><table><tr><th>${u("link")}</th><th>${u("when")}</th><th></th></tr>
-        ${K.links.map(l => `<tr><td>${esc(l.name)}</td><td>${t(l.when)}</td><td>${l.url ? `<a href="${l.url}" target="_blank" rel="noopener">${u("open")}</a> <button class="btn alt sm" data-copy="${l.url}">${u("copy")}</button>` : `<span class="muted small">${u("waiting")}</span>`}</td></tr>`).join("")}
-        </table></div>
-      </div>`;
+      <section class="pagehead">
+        <div><h1>${u("planTitle")}</h1><p class="lede">${u("planBody")}</p></div>
+      </section>
+      <section class="setupbar">
+        <div class="picker">
+          ${sel("sel-aud", "audience", K.audiences.map(x => `<option value="${x.id}" ${pref.audience === x.id ? "selected" : ""}>${x.name}</option>`).join(""))}
+          ${sel("sel-mode", "how", `<option value="online" ${pref.mode === "online" ? "selected" : ""}>${u("online")}</option><option value="f2f" ${pref.mode === "f2f" ? "selected" : ""}>${u("f2f")}</option>`)}
+        </div>
+        <div class="setup-go">
+          ${ready ? `<a class="btn" href="${drive(a.decks[pref.mode])}" ${ext}>${u("openDeck")}</a>` : `<span class="muted">${u("pickFirst")}</span>`}
+        </div>
+      </section>
+      ${ready ? `<p class="tipline"><b>${u("tip")}.</b> ${t(a.tip)}</p>` : ""}
+      <p class="small muted">${u("viewOnly")}</p>
+
+      <ol class="flow">
+        <li><a href="${K.script}" ${ext}><b>${u("f1")}</b><span>${u("scriptLink")}</span></a></li>
+        <li><a href="#/run"><b>${u("run")}</b><span>${u("p2b")}</span></a></li>
+        <li><a href="#/keys"><b>${u("keys")}</b><span>${u("f3")}</span></a></li>
+        <li><a href="#/checklist"><b>${u("checklist")}</b><span>${u("p3b")}</span></a></li>
+      </ol>
+
+      <h2 class="h-sec">${u("glance")}</h2>
+      ${timeline()}
+
+      <h2 class="h-sec">${u("worksheets")}</h2>
+      <div class="table-wrap"><table><tr><th>${u("material")}</th><th>${u("when")}</th><th></th></tr>
+      ${K.printables.map(p => `<tr><td>${esc(p.name)}</td><td>${t(p.use)}</td><td><a href="${drive(p.id)}" ${ext}>${u("openPdf")}</a></td></tr>`).join("")}
+      </table></div>
+
+      <h2 class="h-sec">${u("linksPaste")}</h2>
+      <div class="table-wrap"><table><tr><th>${u("link")}</th><th>${u("when")}</th><th></th></tr>
+      ${K.links.map(l => `<tr><td>${esc(l.name)}</td><td>${t(l.when)}</td><td>${l.url ? `<a href="${l.url}" ${ext}>${u("open")}</a> <button class="btn alt sm" data-copy="${l.url}">${u("copy")}</button>` : `<span class="muted small">${u("waiting")}</span>`}</td></tr>`).join("")}
+      </table></div>
+
+      <h2 class="h-sec">${u("decks")}</h2>
+      <div class="table-wrap"><table><tr><th>${u("audienceCol")}</th><th>Online (47 slides)</th><th>${u("f2f")} (49 slides)</th></tr>
+      ${K.audiences.map(x => `<tr${x.id === pref.audience ? ' class="mine"' : ""}><td><b>${x.name}</b></td>
+        <td><a href="${drive(x.decks.online)}" ${ext}>${u("openDeckShort")}</a></td>
+        <td><a href="${drive(x.decks.f2f)}" ${ext}>${u("openDeckShort")}</a></td></tr>`).join("")}
+      </table></div>
+      <p class="small"><a href="${K.folder}" ${ext}>${u("kitFolder")}</a></p>
+
+      <section class="atts" aria-label="${u("attitudes")}">
+        <h2>${u("attitudes")}</h2>
+        ${lang === "en" ? `<p class="muted">${u("attNote")}</p>` : ""}
+        <div class="att-row">${K.attitudes.map(x => `
+          <div class="att ${x.id}">
+            <h3>${x.name}</h3>
+            ${lang === "en" && x.gloss ? `<p class="att-gloss">${esc(x.gloss)}</p>` : ""}
+            <p class="att-line">${t(x.line)}</p>
+            <ul>${x.points.map(p => `<li>${t(p)}</li>`).join("")}</ul>
+          </div>`).join("")}</div>
+      </section>`;
   }
 
   function run() {
@@ -342,7 +332,7 @@
   }
 
   function keys() {
-    const pile = (cls, title, ids) => ids ? `<div class="card pile ${cls}"><h3>${title}</h3><ol>${ids.map(n => `<li value="${n}">${esc(K.cards[n])}</li>`).join("")}</ol></div>` : "";
+    const pile = (cls, title, ids) => ids ? `<div class="pile ${cls}"><h3>${title}</h3><ol>${ids.map(n => `<li value="${n}">${esc(K.cards[n])}</li>`).join("")}</ol></div>` : "";
     return `
       <div class="page-head"><h1>${u("keys")}</h1></div>
       <div class="card">
