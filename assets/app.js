@@ -108,6 +108,13 @@
     startHere: ["Start here if you are new", "Dito magsimula kung bago ka"], openKit: ["Pick your audience", "Piliin ang audience"],
     pickFirst: ["Pick both to get your deck.", "Piliin pareho para makuha ang deck."],
     f1: ["Read the script", "Basahin ang script"], f3: ["Red flags, Scam or Legit, card sort", "Red flags, Scam or Legit, card sort"],
+    phBefore: ["Before", "Bago"], phDuring: ["During", "Habang"], phAfter: ["After", "Pagkatapos"],
+    rDeck: ["Open your deck", "Buksan ang deck mo"], rDeckSub: ["Then File > Make a copy. Shared files are view-only.", "Tapos File > Make a copy. View-only ang shared files."],
+    rScript: ["Read the facilitator script", "Basahin ang facilitator script"], rScriptSub: ["Taglish, slide by slide, with timings.", "Taglish, bawat slide, may timings."], rScriptBtn: ["Open script", "Buksan ang script"],
+    rPrint: ["Print handouts", "I-print ang handouts"], rPrintSub: ["Only if you will use them.", "Kung gagamitin lang."],
+    rLinks: ["Add links to your slides", "Ilagay ang links sa slides"], rLinksSub: ["Copy each link into the slide shown.", "Kopyahin ang link sa slide na nakasaad."],
+    rRun: ["Run the session", "Patakbuhin ang session"], rRunSub: ["Cues for every slide and a 60-minute timer.", "Cues bawat slide at 60-minutong timer."], rKeysBtn: ["Open answers", "Buksan ang sagot"],
+    rHot: ["Share hotlines and reporting steps", "Ibahagi ang hotlines at hakbang sa pag-report"], rHotSub: ["Philippine numbers, verified before each session.", "Philippine numbers, i-verify bago ang bawat session."],
     collapse: ["Collapse", "I-collapse"], expand: ["Expand", "I-expand"], partsWord: ["parts", "bahagi"],
     yourSession: ["Your session", "Ang session mo"], stepsTitle: ["Four steps", "Apat na hakbang"], yours: ["Yours", "Sa iyo"],
     choose: ["Choose...", "Pumili..."],
@@ -137,11 +144,13 @@
         <p class="lede">${u("homeSub")}</p>
         <div class="doors">
           <a class="door learn" href="#/study">
+            <svg class="door-art" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-opacity="0.2" fill-rule="evenodd" d="M8 2L17.75 2A2.24 2.24 0 0 1 20 4.25L20 16.75A0.75 0.75 0 0 1 19.25 17.5L4.75 17.5A0.75 0.75 0 0 1 4 16.75L4 6A3.99 3.99 0 0 1 8 2ZM15 7L9 7A0.75 0.75 0 0 0 9 8.5L15 8.5A0.75 0.75 0 0 0 15 7Z"/><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.75L17.75 2.75A1.5 1.5 0 0 1 19.25 4.25L19.25 19.75A1.5 1.5 0 0 1 17.75 21.25L8 21.25A3.25 3.25 0 0 1 4.75 18L4.75 6A3.25 3.25 0 0 1 8 2.75Z"/><path d="M8 2.75L17.75 2.75A1.5 1.5 0 0 1 19.25 4.25L19.25 16.75L4.75 16.75L4.75 6A3.25 3.25 0 0 1 8 2.75Z"/><path d="M9 7.75L15 7.75"/></g></svg>
             <span class="door-t">${u("learnTitle")}</span>
             <span class="door-s">${u("learnShort")}</span>
             <span class="door-go">${n ? `${n} / ${total} ${u("done")}` : u("startHere")} <span aria-hidden="true">&rarr;</span></span>
           </a>
           <a class="door plan" href="#/kit">
+            <svg class="door-art" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-opacity="0.2" fill-rule="evenodd" d="M2.17 10.18A9.99 9.99 0 0 0 13.82 21.83A9.99 9.99 0 0 0 21.3 8.32A9.98 9.98 0 0 0 8.32 2.7A9.98 9.98 0 0 0 2.17 10.18ZM5.61 13.18A6.5 6.5 0 0 1 18.04 9.61A6.5 6.5 0 0 1 6.56 15.56A6.48 6.48 0 0 1 5.61 13.18Z"/><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.75 12A9.25 9.25 0 0 1 21.25 12A9.25 9.25 0 0 1 2.75 12Z"/><path d="M12 6.75L12 11.73A0.5 0.5 0 0 0 12.23 12.15L15.5 14.25"/></g></svg>
             <span class="door-t">${u("planTitle")}</span>
             <span class="door-s">${u("planShort")}</span>
             <span class="door-go">${u("openKit")} <span aria-hidden="true">&rarr;</span></span>
@@ -245,8 +254,7 @@
     const a = K.audiences.find(x => x.id === pref.audience);
     const ready = !!(a && pref.mode);
     const sel = (id, key, kind, opts) => `<label for="${id}">${u(key)}<select id="${id}" data-pick="${kind}"><option value="">${u("choose")}</option>${opts}</select></label>`;
-    const rows = items => `<ul class="rows">${items.join("")}</ul>`;
-    const row = (name, use, act) => `<li><div><b>${name}</b><span>${use}</span></div><div class="row-act">${act}</div></li>`;
+    const item = (name, sub, act) => `<li><div><b>${name}</b><span>${sub}</span></div><div class="row-act">${act}</div></li>`;
     const sideOpen = store.get("ui", {}).side !== false;
     const chev = dir => `<svg width="9" height="14" viewBox="0 0 8 12" aria-hidden="true" style="transform:rotate(${dir ? 0 : 180}deg)"><path d="M6.5 1L1.5 6l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     return `
@@ -267,25 +275,34 @@
           </div>
         </aside>
         <div class="main-col">
-          <h2 class="sec">${u("stepsTitle")}</h2>
-          <ol class="flow2">
-            <li><a href="${K.script}" ${ext}><b>${u("f1")}</b><span>${u("scriptLink")}</span></a></li>
-            <li><a href="#/run"><b>${u("run")}</b><span>${u("p2b")}</span></a></li>
-            <li><a href="#/keys"><b>${u("keys")}</b><span>${u("f3")}</span></a></li>
-            <li><a href="#/checklist"><b>${u("checklist")}</b><span>${u("p3b")}</span></a></li>
-          </ol>
+          <section class="phase">
+            <h2 class="ph-label"><span>1</span>${u("phBefore")}</h2>
+            <ul class="items">
+              ${item(u("rDeck"), u("rDeckSub"), ready ? `<a class="btn sm" href="${drive(a.decks[pref.mode])}" ${ext}>${u("openDeck")}</a>` : `<span class="muted small">${u("pickFirst")}</span>`)}
+              ${item(u("rScript"), u("rScriptSub"), `<a class="btn alt sm" href="${K.script}" ${ext}>${u("rScriptBtn")}</a>`)}
+              <li class="grp"><div class="grp-h"><b>${u("rPrint")}</b><span>${u("rPrintSub")}</span></div>
+                <ul class="sub">${K.printables.map(p => `<li><div><b>${esc(p.name)}</b><span>${t(p.use)}</span></div><a class="btn alt sm" href="${drive(p.id)}" ${ext}>${u("openPdf")}</a></li>`).join("")}</ul></li>
+              <li class="grp"><div class="grp-h"><b>${u("rLinks")}</b><span>${u("rLinksSub")}</span></div>
+                <ul class="sub">${K.links.map(l => `<li><div><b>${esc(l.name)}</b><span>${t(l.when)}</span></div>${l.url ? `<span class="row-act"><a class="btn alt sm" href="${l.url}" ${ext}>${u("open")}</a><button class="btn alt sm" data-copy="${l.url}">${u("copy")}</button></span>` : `<span class="muted small">${u("waiting")}</span>`}</li>`).join("")}</ul></li>
+            </ul>
+          </section>
 
-          ${timeline()}
+          <section class="phase">
+            <h2 class="ph-label"><span>2</span>${u("phDuring")}</h2>
+            <ul class="items">
+              ${item(u("rRun"), u("rRunSub"), `<a class="btn sm" href="#/run">${u("run")}</a>`)}
+              ${item(u("keys"), u("f3"), `<a class="btn alt sm" href="#/keys">${u("rKeysBtn")}</a>`)}
+              <li class="grp tlwrap">${timeline()}</li>
+            </ul>
+          </section>
 
-          <h2 class="sec">${u("worksheets")}</h2>
-          ${rows(K.printables.map(p => row(esc(p.name), t(p.use), `<a class="btn alt sm" href="${drive(p.id)}" ${ext}>${u("openPdf")}</a>`)))}
-
-          <h2 class="sec">${u("linksPaste")}</h2>
-          ${rows(K.links.map(l => row(esc(l.name), t(l.when), l.url ? `<a class="btn alt sm" href="${l.url}" ${ext}>${u("open")}</a><button class="btn alt sm" data-copy="${l.url}">${u("copy")}</button>` : `<span class="muted small">${u("waiting")}</span>`)))}
-
-          <h2 class="sec">${u("decks")}</h2>
-          ${rows(K.audiences.map(x => row(`${x.name}${x.id === pref.audience ? ` <span class="mine-tag">${u("yours")}</span>` : ""}`, "", `<a class="btn alt sm" href="${drive(x.decks.online)}" ${ext}>Online</a><a class="btn alt sm" href="${drive(x.decks.f2f)}" ${ext}>${u("f2f")}</a>`)))}
-          <p class="small"><a href="${K.folder}" ${ext}>${u("kitFolder")}</a></p>
+          <section class="phase">
+            <h2 class="ph-label"><span>3</span>${u("phAfter")}</h2>
+            <ul class="items">
+              ${item(u("checklist"), u("p3b"), `<a class="btn alt sm" href="#/checklist">${u("checklist")}</a>`)}
+              ${item(u("rHot"), u("rHotSub"), `<a class="btn alt sm" href="#/hotlines">${u("hotlines")}</a>`)}
+            </ul>
+          </section>
         </div>
       </div>`;
   }
