@@ -108,6 +108,7 @@
     startHere: ["Start here if you are new", "Dito magsimula kung bago ka"], openKit: ["Pick your audience", "Piliin ang audience"],
     pickFirst: ["Pick both to get your deck.", "Piliin pareho para makuha ang deck."],
     f1: ["Read the script", "Basahin ang script"], f3: ["Red flags, Scam or Legit, card sort", "Red flags, Scam or Legit, card sort"],
+    yourSession: ["Your session", "Ang session mo"], stepsTitle: ["Four steps", "Apat na hakbang"], yours: ["Yours", "Sa iyo"],
     choose: ["Choose...", "Pumili..."],
     planGo: ["Open the session kit", "Buksan ang session kit"],
     prepare: ["Prepare", "Paghahanda"], during: ["During the session", "Habang nasa session"], afterwards: ["Before and after", "Bago at pagkatapos"],
@@ -151,22 +152,16 @@
   function timeline() {
     const st = starts(), total = K.parts.reduce((n, p) => n + p.min, 0);
     return `
-      <section class="tl" aria-label="${u("glance")}">
-        <div class="tl-bar">${K.parts.map((p, i) => `
-          <a href="#/run" class="seg-${PART_TONE[i]} ${p.min < 5 ? "thin" : ""}" style="flex:${p.min} 1 0" title="${esc(p.name)}, ${p.min} min">
-            <span class="t">${clock(st[i])}</span>
-            <span class="nm">${esc(p.name)}</span>
-            <span class="mn">${p.min} min &middot; ${u("slides").toLowerCase()} ${esc(p.slides)}</span>
+      <div class="agenda" aria-label="${u("glance")}">
+        ${K.parts.map((p, i) => `
+          <a class="ag-row tone-${PART_TONE[i]}" href="#/run">
+            <span class="ag-t">${clock(st[i])}</span>
+            <span class="ag-n"><b>${esc(p.name)}</b><small>${u("slides")} ${esc(p.slides)}</small></span>
+            <span class="ag-bar" aria-hidden="true"><i style="left:${st[i] / total * 100}%;width:${Math.max(p.min / total * 100, 1.2)}%"></i></span>
+            <span class="ag-m">${p.min} ${u("min")}</span>
           </a>`).join("")}
-        </div>
-        <div class="tl-scale" aria-hidden="true">${Array.from({ length: Math.floor(total / 10) + 1 }, (_, k) => k * 10).map(m => `<span style="left:${m / total * 100}%">${m}</span>`).join("")}</div>
-        <ul class="tl-key">
-          <li><i class="seg-blue"></i>Module 2, Identify</li>
-          <li><i class="seg-green"></i>Module 4, Respond &amp; Report</li>
-          <li><i class="seg-yellow"></i>Checkpoint</li>
-          ${total > 60 ? `<li>${u("overrun").replace("{n}", total)}</li>` : ""}
-        </ul>
-      </section>`;
+        <p class="ag-note">${total > 60 ? u("overrun").replace("{n}", total) : ""}</p>
+      </div>`;
   }
 
   function onboarding() {
@@ -243,62 +238,58 @@
   function kit() {
     const a = K.audiences.find(x => x.id === pref.audience);
     const ready = !!(a && pref.mode);
-    const sel = (id, key, opts) => `<label for="${id}">${u(key)}<select id="${id}" data-pick="${key === "audience" ? "audience" : "mode"}"><option value="">${u("choose")}</option>${opts}</select></label>`;
+    const sel = (id, key, kind, opts) => `<label for="${id}">${u(key)}<select id="${id}" data-pick="${kind}"><option value="">${u("choose")}</option>${opts}</select></label>`;
+    const rows = items => `<ul class="rows">${items.join("")}</ul>`;
+    const row = (name, use, act) => `<li><div><b>${name}</b><span>${use}</span></div><div class="row-act">${act}</div></li>`;
     return `
-      <section class="pagehead">
-        <div><h1>${u("planTitle")}</h1><p class="lede">${u("planBody")}</p></div>
-      </section>
-      <section class="setupbar">
-        <div class="picker">
-          ${sel("sel-aud", "audience", K.audiences.map(x => `<option value="${x.id}" ${pref.audience === x.id ? "selected" : ""}>${x.name}</option>`).join(""))}
-          ${sel("sel-mode", "how", `<option value="online" ${pref.mode === "online" ? "selected" : ""}>${u("online")}</option><option value="f2f" ${pref.mode === "f2f" ? "selected" : ""}>${u("f2f")}</option>`)}
+      <div class="page-top">
+        <h1>${u("planTitle")}</h1>
+        <p class="lede">${u("planBody")}</p>
+      </div>
+      <div class="sess">
+        <aside class="side">
+          <div class="side-card">
+            <h2>${u("yourSession")}</h2>
+            ${sel("sel-aud", "audience", "audience", K.audiences.map(x => `<option value="${x.id}" ${pref.audience === x.id ? "selected" : ""}>${x.name}</option>`).join(""))}
+            ${sel("sel-mode", "how", "mode", `<option value="online" ${pref.mode === "online" ? "selected" : ""}>${u("online")}</option><option value="f2f" ${pref.mode === "f2f" ? "selected" : ""}>${u("f2f")}</option>`)}
+            ${ready ? `<a class="btn wide" href="${drive(a.decks[pref.mode])}" ${ext}>${u("openDeck")}</a>
+              <p class="side-tip"><b>${u("tip")}.</b> ${t(a.tip)}</p>` : `<p class="side-tip">${u("pickFirst")}</p>`}
+            <p class="side-small">${u("viewOnly")}</p>
+          </div>
+        </aside>
+        <div class="main-col">
+          <h2 class="sec">${u("stepsTitle")}</h2>
+          <ol class="flow2">
+            <li><a href="${K.script}" ${ext}><b>${u("f1")}</b><span>${u("scriptLink")}</span></a></li>
+            <li><a href="#/run"><b>${u("run")}</b><span>${u("p2b")}</span></a></li>
+            <li><a href="#/keys"><b>${u("keys")}</b><span>${u("f3")}</span></a></li>
+            <li><a href="#/checklist"><b>${u("checklist")}</b><span>${u("p3b")}</span></a></li>
+          </ol>
+
+          <h2 class="sec">${u("glance")}</h2>
+          ${timeline()}
+
+          <h2 class="sec">${u("worksheets")}</h2>
+          ${rows(K.printables.map(p => row(esc(p.name), t(p.use), `<a class="btn alt sm" href="${drive(p.id)}" ${ext}>${u("openPdf")}</a>`)))}
+
+          <h2 class="sec">${u("linksPaste")}</h2>
+          ${rows(K.links.map(l => row(esc(l.name), t(l.when), l.url ? `<a class="btn alt sm" href="${l.url}" ${ext}>${u("open")}</a><button class="btn alt sm" data-copy="${l.url}">${u("copy")}</button>` : `<span class="muted small">${u("waiting")}</span>`)))}
+
+          <h2 class="sec">${u("decks")}</h2>
+          ${rows(K.audiences.map(x => row(`${x.name}${x.id === pref.audience ? ` <span class="mine-tag">${u("yours")}</span>` : ""}`, "", `<a class="btn alt sm" href="${drive(x.decks.online)}" ${ext}>Online</a><a class="btn alt sm" href="${drive(x.decks.f2f)}" ${ext}>${u("f2f")}</a>`)))}
+          <p class="small"><a href="${K.folder}" ${ext}>${u("kitFolder")}</a></p>
+
+          <h2 class="sec">${u("attitudes")}</h2>
+          ${lang === "en" ? `<p class="muted">${u("attNote")}</p>` : ""}
+          <div class="att-row">${K.attitudes.map(x => `
+            <div class="att ${x.id}">
+              <h3>${x.name}</h3>
+              ${lang === "en" && x.gloss ? `<p class="att-gloss">${esc(x.gloss)}</p>` : ""}
+              <p class="att-line">${t(x.line)}</p>
+              <ul>${x.points.map(p => `<li>${t(p)}</li>`).join("")}</ul>
+            </div>`).join("")}</div>
         </div>
-        <div class="setup-go">
-          ${ready ? `<a class="btn" href="${drive(a.decks[pref.mode])}" ${ext}>${u("openDeck")}</a>` : `<span class="muted">${u("pickFirst")}</span>`}
-        </div>
-      </section>
-      ${ready ? `<p class="tipline"><b>${u("tip")}.</b> ${t(a.tip)}</p>` : ""}
-      <p class="small muted">${u("viewOnly")}</p>
-
-      <ol class="flow">
-        <li><a href="${K.script}" ${ext}><b>${u("f1")}</b><span>${u("scriptLink")}</span></a></li>
-        <li><a href="#/run"><b>${u("run")}</b><span>${u("p2b")}</span></a></li>
-        <li><a href="#/keys"><b>${u("keys")}</b><span>${u("f3")}</span></a></li>
-        <li><a href="#/checklist"><b>${u("checklist")}</b><span>${u("p3b")}</span></a></li>
-      </ol>
-
-      <h2 class="h-sec">${u("glance")}</h2>
-      ${timeline()}
-
-      <h2 class="h-sec">${u("worksheets")}</h2>
-      <div class="table-wrap"><table><tr><th>${u("material")}</th><th>${u("when")}</th><th></th></tr>
-      ${K.printables.map(p => `<tr><td>${esc(p.name)}</td><td>${t(p.use)}</td><td><a href="${drive(p.id)}" ${ext}>${u("openPdf")}</a></td></tr>`).join("")}
-      </table></div>
-
-      <h2 class="h-sec">${u("linksPaste")}</h2>
-      <div class="table-wrap"><table><tr><th>${u("link")}</th><th>${u("when")}</th><th></th></tr>
-      ${K.links.map(l => `<tr><td>${esc(l.name)}</td><td>${t(l.when)}</td><td>${l.url ? `<a href="${l.url}" ${ext}>${u("open")}</a> <button class="btn alt sm" data-copy="${l.url}">${u("copy")}</button>` : `<span class="muted small">${u("waiting")}</span>`}</td></tr>`).join("")}
-      </table></div>
-
-      <h2 class="h-sec">${u("decks")}</h2>
-      <div class="table-wrap"><table><tr><th>${u("audienceCol")}</th><th>Online (47 slides)</th><th>${u("f2f")} (49 slides)</th></tr>
-      ${K.audiences.map(x => `<tr${x.id === pref.audience ? ' class="mine"' : ""}><td><b>${x.name}</b></td>
-        <td><a href="${drive(x.decks.online)}" ${ext}>${u("openDeckShort")}</a></td>
-        <td><a href="${drive(x.decks.f2f)}" ${ext}>${u("openDeckShort")}</a></td></tr>`).join("")}
-      </table></div>
-      <p class="small"><a href="${K.folder}" ${ext}>${u("kitFolder")}</a></p>
-
-      <section class="atts" aria-label="${u("attitudes")}">
-        <h2>${u("attitudes")}</h2>
-        ${lang === "en" ? `<p class="muted">${u("attNote")}</p>` : ""}
-        <div class="att-row">${K.attitudes.map(x => `
-          <div class="att ${x.id}">
-            <h3>${x.name}</h3>
-            ${lang === "en" && x.gloss ? `<p class="att-gloss">${esc(x.gloss)}</p>` : ""}
-            <p class="att-line">${t(x.line)}</p>
-            <ul>${x.points.map(p => `<li>${t(p)}</li>`).join("")}</ul>
-          </div>`).join("")}</div>
-      </section>`;
+      </div>`;
   }
 
   function run() {
