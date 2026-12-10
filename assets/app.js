@@ -84,6 +84,7 @@
     files: ["Files", "Files"], studyProgress: ["Your progress", "Progress mo"],
     stepsLeft: ["Express modules first: 2 and 4 are what you will teach.", "Unahin ang Express modules: 2 at 4 ang ituturo mo."],
     min: ["min", "min"], minutes: ["Minutes", "Minuto"], modulesWord: ["Modules", "Modules"], startsAt: ["Starts", "Simula"],
+    implBy: ["Implemented in the Philippines by", "Ipinapatupad sa Pilipinas ng"], progOf: ["A programme of", "Programa ng"],
     overrun: ["Script timings add up to {n} min. Use Short on time to fit 60.", "{n} min ang kabuuan ng script timings. Gamitin ang Kulang sa oras para magkasya sa 60."],
     footer: ["Scam Ready ASEAN is a programme of the ASEAN Foundation with support from Google.org, implemented in the Philippines by SmartCT. Curriculum by the Internet Society (ISOC), enhanced by the Global Cyber Alliance (GCA). Used under license. For Master Trainers. Verify hotline numbers before each session.",
              "Ang Scam Ready ASEAN ay programa ng ASEAN Foundation, with support from Google.org, at ipinapatupad sa Pilipinas ng SmartCT. Curriculum ng Internet Society (ISOC), pinahusay ng Global Cyber Alliance (GCA). Used under license. Para sa Master Trainers. I-verify ang hotlines bago ang bawat session."]
@@ -345,6 +346,7 @@
     });
     document.querySelectorAll("#langswitch button").forEach(b => { b.classList.toggle("on", b.dataset.lang === lang); b.setAttribute("aria-pressed", b.dataset.lang === lang); });
     const f = document.getElementById("foot-text"); if (f) f.textContent = u("footer");
+    document.querySelectorAll("[data-ui]").forEach(el => { el.textContent = u(el.dataset.ui); });
   }
   function render(keepScroll) {
     const r = (location.hash.replace("#/", "") || "home");

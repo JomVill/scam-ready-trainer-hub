@@ -209,9 +209,12 @@ tr.mine td{background:var(--blue-wash)}
 footer{border-top:1px solid var(--rule)}
 .foot-inner{max-width:var(--max);margin:auto;padding:28px var(--gut) 44px;color:var(--soft);font-size:.88rem}
 .foot-inner p{max-width:90ch;margin:0}
-.partners{display:flex;gap:32px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
-.partners:empty{display:none}
-.partners img{height:44px;width:auto}
+.partners{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:28px 48px;padding-bottom:24px;margin-bottom:20px;border-bottom:1px solid var(--rule)}
+.pgroup p{margin:0 0 12px;font-size:.85rem;color:var(--soft)}
+.plogos{display:flex;align-items:center;flex-wrap:wrap;gap:16px 32px}
+.plogos img{width:auto;display:block}
+.lg-smartct{height:40px} .lg-seal{height:52px} .lg-af{height:40px} .lg-gorg{height:40px}
+@media (max-width:600px){.lg-smartct,.lg-af,.lg-gorg{height:32px}.lg-seal{height:44px}.plogos{gap:14px 24px}}
 
 /* Narrow */
 @media (max-width:860px){
