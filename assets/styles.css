@@ -491,3 +491,7 @@ dialog#modal[open]{display:grid;place-items:center}
 .checkpoint.isdone .cp-flag{background:var(--green)}
 .wiz-nav .btn:disabled{opacity:.7}
 .checkpoint{border:0;border-radius:0;padding:18px 0 0;background:none!important}
+
+.foot-base{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.foot-base .soundbtn{min-height:36px;font-size:.85rem}
+@media (max-width:600px){.soundbtn .sl{display:inline}}
