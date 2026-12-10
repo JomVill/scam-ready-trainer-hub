@@ -108,6 +108,13 @@
     startHere: ["Start here if you are new", "Dito magsimula kung bago ka"], openKit: ["Pick your audience", "Piliin ang audience"],
     pickFirst: ["Pick both to get your deck.", "Piliin pareho para makuha ang deck."],
     f1: ["Read the script", "Basahin ang script"], f3: ["Red flags, Scam or Legit, card sort", "Red flags, Scam or Legit, card sort"],
+    sn1: ["Setup", "Setup"], sn2: ["Deck", "Deck"], sn3: ["Extras", "Extras"], sn4: ["Run", "Takbo"], sn5: ["Wrap up", "Wakas"],
+    stepWord: ["Step", "Hakbang"], back: ["Back", "Balik"], next: ["Next", "Susunod"], finish: ["Done", "Tapos na"],
+    t1: ["Who are you training?", "Sino ang tuturuan mo?"], d1: ["Pick your audience and format. The next steps use your choice.", "Piliin ang audience at format. Gagamitin ito ng susunod na hakbang."],
+    t2: ["Get your deck and script", "Kunin ang deck at script"], d2: ["Open both, then make your own copy of the deck.", "Buksan ang dalawa, tapos gumawa ng sariling kopya ng deck."],
+    t3: ["Handouts and links", "Handouts at links"], d3: ["Optional. Skip this step if you are not printing or sharing anything.", "Optional. Laktawan kung wala kang ipi-print o ibabahagi."],
+    t4: ["Run the session", "Patakbuhin ang session"], d4: ["Open the run of show on a second screen. It has cues for every slide and a timer.", "Buksan ang run of show sa pangalawang screen. May cues bawat slide at timer."],
+    t5: ["After the session", "Pagkatapos ng session"], d5: ["Close it out and keep the reporting numbers handy.", "Tapusin at itago ang mga reporting number."],
     phBefore: ["Before", "Bago"], phDuring: ["During", "Habang"], phAfter: ["After", "Pagkatapos"],
     rDeck: ["Open your deck", "Buksan ang deck mo"], rDeckSub: ["Then File > Make a copy. Shared files are view-only.", "Tapos File > Make a copy. View-only ang shared files."],
     rScript: ["Read the facilitator script", "Basahin ang facilitator script"], rScriptSub: ["Taglish, slide by slide, with timings.", "Taglish, bawat slide, may timings."], rScriptBtn: ["Open script", "Buksan ang script"],
@@ -159,9 +166,17 @@
       </section>`;
   }
 
-  function timeline() {
+  function timeline(force) {
     const st = starts(), total = K.parts.reduce((n, p) => n + p.min, 0);
-    const open = store.get("ui", {}).glance === true;
+    const open = force || store.get("ui", {}).glance === true;
+    if (force) return `<div class="agenda" id="agenda" aria-label="${u("glance")}">${K.parts.map((p, i) => `
+          <a class="ag-row tone-${PART_TONE[i]}" href="#/run">
+            <span class="ag-t">${clock(st[i])}</span>
+            <i class="ag-dot" aria-hidden="true"></i>
+            <span class="ag-n"><b>${esc(p.name)}</b><small>${u("slides")} ${esc(p.slides)}</small></span>
+            <span class="ag-bar" aria-hidden="true"><i style="left:${st[i] / total * 100}%;width:${Math.max(p.min / total * 100, 1.2)}%"></i></span>
+            <span class="ag-m">${p.min} ${u("min")}</span>
+          </a>`).join("")}<p class="ag-note">${total > 60 ? u("overrun").replace("{n}", total) : ""}</p></div>`;
     return `
       <button class="sec-toggle" data-act="glance" aria-expanded="${open}" aria-controls="agenda"><h2 class="sec">${u("glance")}</h2><span class="tg"><svg width="14" height="9" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       ${open ? "" : `<button class="hit" data-act="glance" aria-expanded="false" aria-controls="agenda" aria-label="${u("expand")}: ${u("glance")}"><ol class="hstep">${K.parts.map((p, i) => `<li class="tone-${PART_TONE[i]}"><span class="hs-t">${clock(st[i])}</span><i class="hs-dot"></i><b>${esc(p.name)}</b><small>${p.min} ${u("min")}</small></li>`).join("")}</ol>
@@ -253,58 +268,51 @@
   function kit() {
     const a = K.audiences.find(x => x.id === pref.audience);
     const ready = !!(a && pref.mode);
-    const sel = (id, key, kind, opts) => `<label for="${id}">${u(key)}<select id="${id}" data-pick="${kind}"><option value="">${u("choose")}</option>${opts}</select></label>`;
-    const item = (name, sub, act) => `<li><div><b>${name}</b><span>${sub}</span></div><div class="row-act">${act}</div></li>`;
-    const sideOpen = store.get("ui", {}).side !== false;
-    const chev = dir => `<svg width="9" height="14" viewBox="0 0 8 12" aria-hidden="true" style="transform:rotate(${dir ? 0 : 180}deg)"><path d="M6.5 1L1.5 6l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const step = Math.min(Math.max(store.get("kitStep", 1), 1), 5);
+    const names = [u("sn1"), u("sn2"), u("sn3"), u("sn4"), u("sn5")];
+    const opt = (attr, val, on, label) => `<button data-${attr}="${val}" aria-pressed="${on}" class="opt ${on ? "on" : ""}">${label}</button>`;
+    const row = (name, sub, act) => `<li><div><b>${name}</b><span>${sub}</span></div><div class="row-act">${act}</div></li>`;
+    let body = "";
+    if (step === 1) body = `
+      <h2>${u("t1")}</h2><p class="lede">${u("d1")}</p>
+      <fieldset><legend>${u("audience")}</legend><div class="opts">${K.audiences.map(x => opt("aud", x.id, pref.audience === x.id, x.name)).join("")}</div></fieldset>
+      <fieldset><legend>${u("how")}</legend><div class="opts two">${opt("mode", "online", pref.mode === "online", u("online"))}${opt("mode", "f2f", pref.mode === "f2f", u("f2f"))}</div></fieldset>
+      ${ready ? `<p class="tipline"><b>${u("tip")}.</b> ${t(a.tip)}</p>` : ""}`;
+    if (step === 2) body = `
+      <h2>${u("t2")}</h2><p class="lede">${u("d2")}</p>
+      <ul class="rows big">
+        ${row(u("rDeck"), u("rDeckSub"), `<a class="btn" href="${drive(a.decks[pref.mode])}" ${ext}>${u("openDeck")}</a>`)}
+        ${row(u("rScript"), u("rScriptSub"), `<a class="btn alt" href="${K.script}" ${ext}>${u("rScriptBtn")}</a>`)}
+      </ul>`;
+    if (step === 3) body = `
+      <h2>${u("t3")}</h2><p class="lede">${u("d3")}</p>
+      <h3 class="sub-h">${u("rPrint")}</h3>
+      <ul class="rows">${K.printables.map(p => row(esc(p.name), t(p.use), `<a class="btn alt sm" href="${drive(p.id)}" ${ext}>${u("openPdf")}</a>`)).join("")}</ul>
+      <h3 class="sub-h">${u("rLinks")}</h3>
+      <ul class="rows">${K.links.map(l => row(esc(l.name), t(l.when), l.url ? `<a class="btn alt sm" href="${l.url}" ${ext}>${u("open")}</a><button class="btn alt sm" data-copy="${l.url}">${u("copy")}</button>` : `<span class="muted small">${u("waiting")}</span>`)).join("")}</ul>`;
+    if (step === 4) body = `
+      <h2>${u("t4")}</h2><p class="lede">${u("d4")}</p>
+      <div class="actions"><a class="btn big" href="#/run">${u("run")}</a><a class="btn alt big" href="#/keys">${u("keys")}</a></div>
+      <h3 class="sub-h">${u("glance")}</h3>
+      ${timeline(true)}`;
+    if (step === 5) body = `
+      <h2>${u("t5")}</h2><p class="lede">${u("d5")}</p>
+      <ul class="rows big">
+        ${row(u("checklist"), u("p3b"), `<a class="btn" href="#/checklist">${u("checklist")}</a>`)}
+        ${row(u("rHot"), u("rHotSub"), `<a class="btn alt" href="#/hotlines">${u("hotlines")}</a>`)}
+      </ul>`;
     return `
-      <div class="page-top">
-        <h1>${u("planTitle")}</h1>
-        <p class="lede">${u("planBody")}</p>
-      </div>
-      <div class="sess ${sideOpen ? "" : "rail"}">
-        <aside class="side">
-          ${sideOpen ? "" : `<button class="rail-btn" data-act="side" aria-expanded="false" aria-label="${u("expand")}: ${u("yourSession")}">${chev(false)}<span class="rail-label">${ready ? `${esc(a.name)} &middot; ${pref.mode === "online" ? "Online" : u("f2f")}` : u("yourSession")}</span></button>`}
-          <div class="side-card" ${sideOpen ? "" : "hidden"}>
-            <div class="side-head"><h2>${u("yourSession")}</h2><button class="icon-btn" data-act="side" aria-expanded="true" aria-label="${u("collapse")}: ${u("yourSession")}">${chev(true)}</button></div>
-            ${sel("sel-aud", "audience", "audience", K.audiences.map(x => `<option value="${x.id}" ${pref.audience === x.id ? "selected" : ""}>${x.name}</option>`).join(""))}
-            ${sel("sel-mode", "how", "mode", `<option value="online" ${pref.mode === "online" ? "selected" : ""}>${u("online")}</option><option value="f2f" ${pref.mode === "f2f" ? "selected" : ""}>${u("f2f")}</option>`)}
-            ${ready ? `<a class="btn wide" href="${drive(a.decks[pref.mode])}" ${ext}>${u("openDeck")}</a>
-              <p class="side-tip"><b>${u("tip")}.</b> ${t(a.tip)}</p>` : `<p class="side-tip">${u("pickFirst")}</p>`}
-            <p class="side-small">${u("viewOnly")}</p>
-          </div>
-        </aside>
-        <div class="main-col">
-          <section class="phase">
-            <h2 class="ph-label"><span>1</span>${u("phBefore")}</h2>
-            <ul class="items">
-              ${item(u("rDeck"), u("rDeckSub"), ready ? `<a class="btn sm" href="${drive(a.decks[pref.mode])}" ${ext}>${u("openDeck")}</a>` : `<span class="muted small">${u("pickFirst")}</span>`)}
-              ${item(u("rScript"), u("rScriptSub"), `<a class="btn alt sm" href="${K.script}" ${ext}>${u("rScriptBtn")}</a>`)}
-              <li class="grp"><div class="grp-h"><b>${u("rPrint")}</b><span>${u("rPrintSub")}</span></div>
-                <ul class="sub">${K.printables.map(p => `<li><div><b>${esc(p.name)}</b><span>${t(p.use)}</span></div><a class="btn alt sm" href="${drive(p.id)}" ${ext}>${u("openPdf")}</a></li>`).join("")}</ul></li>
-              <li class="grp"><div class="grp-h"><b>${u("rLinks")}</b><span>${u("rLinksSub")}</span></div>
-                <ul class="sub">${K.links.map(l => `<li><div><b>${esc(l.name)}</b><span>${t(l.when)}</span></div>${l.url ? `<span class="row-act"><a class="btn alt sm" href="${l.url}" ${ext}>${u("open")}</a><button class="btn alt sm" data-copy="${l.url}">${u("copy")}</button></span>` : `<span class="muted small">${u("waiting")}</span>`}</li>`).join("")}</ul></li>
-            </ul>
-          </section>
-
-          <section class="phase">
-            <h2 class="ph-label"><span>2</span>${u("phDuring")}</h2>
-            <ul class="items">
-              ${item(u("rRun"), u("rRunSub"), `<a class="btn sm" href="#/run">${u("run")}</a>`)}
-              ${item(u("keys"), u("f3"), `<a class="btn alt sm" href="#/keys">${u("rKeysBtn")}</a>`)}
-              <li class="grp tlwrap">${timeline()}</li>
-            </ul>
-          </section>
-
-          <section class="phase">
-            <h2 class="ph-label"><span>3</span>${u("phAfter")}</h2>
-            <ul class="items">
-              ${item(u("checklist"), u("p3b"), `<a class="btn alt sm" href="#/checklist">${u("checklist")}</a>`)}
-              ${item(u("rHot"), u("rHotSub"), `<a class="btn alt sm" href="#/hotlines">${u("hotlines")}</a>`)}
-            </ul>
-          </section>
+      <ol class="stepper" aria-label="${u("planTitle")}">${names.map((n, i) => `
+        <li class="${i + 1 === step ? "cur" : ""} ${i + 1 < step ? "past" : ""}"><button data-step="${i + 1}" ${i + 1 > 1 && !ready ? "disabled" : ""} ${i + 1 === step ? 'aria-current="step"' : ""}><span class="dot">${i + 1 < step ? "&#10003;" : i + 1}</span><span class="nm">${n}</span></button></li>`).join("")}
+      </ol>
+      <section class="wiz">
+        <p class="kicker">${u("stepWord")} ${step} ${u("of")} 5${ready && step > 1 ? ` &middot; ${esc(a.name)}, ${pref.mode === "online" ? "online" : u("f2f").toLowerCase()}` : ""}</p>
+        ${body}
+        <div class="wiz-nav">
+          ${step > 1 ? `<button class="btn alt" data-step="${step - 1}">${u("back")}</button>` : "<span></span>"}
+          ${step < 5 ? `<button class="btn big" data-step="${step + 1}" ${step === 1 && !ready ? "disabled" : ""}>${u("next")}</button>` : `<button class="btn big" data-act="finish">${u("finish")}</button>`}
         </div>
-      </div>`;
+      </section>`;
   }
 
   function run() {
@@ -428,6 +436,7 @@
     if (b.dataset.lang) { lang = b.dataset.lang; store.set("lang", lang); render(true); return; }
     if (!$app.contains(b)) return;
     if (b.dataset.aud) { pref.audience = b.dataset.aud; store.set("pref", pref); render(true); }
+    if (b.dataset.step) { store.set("kitStep", +b.dataset.step); render(false); return; }
     if (b.dataset.mode) { pref.mode = b.dataset.mode; store.set("pref", pref); render(true); }
     if (b.dataset.toggle) { const p = document.getElementById("p" + b.dataset.toggle); p.hidden = !p.hidden; b.setAttribute("aria-expanded", !p.hidden); }
     if (b.dataset.video) {
@@ -438,6 +447,7 @@
     switch (b.dataset.act) {
       case "side": { const ui = store.get("ui", {}); ui.side = ui.side === false; store.set("ui", ui); render(true); break; }
       case "glance": { const ui = store.get("ui", {}); ui.glance = !ui.glance; store.set("ui", ui); render(true); break; }
+      case "finish": store.set("kitStep", 1); location.hash = "#/home"; break;
       case "go": location.hash = "#/home"; render(); break;
       case "reset": pref = { audience: null, mode: null }; store.set("pref", pref); render(); break;
       case "clearcheck": store.set("check", {}); render(true); break;
