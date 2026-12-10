@@ -154,13 +154,14 @@
     const st = starts(), total = K.parts.reduce((n, p) => n + p.min, 0);
     const open = store.get("ui", {}).glance === true;
     return `
-      <button class="sec-toggle" data-act="glance" aria-expanded="${open}" aria-controls="agenda"><h2 class="sec">${u("glance")}</h2><span class="tg"><span>${open ? u("collapse") : u("expand")}</span><svg width="14" height="9" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
-      ${open ? "" : `<div class="mini" aria-hidden="true">${K.parts.map((p, i) => `<i class="tone-${PART_TONE[i]}" style="flex:${p.min} 1 0" title="${esc(p.name)}, ${p.min} ${u("min")}"></i>`).join("")}</div>
-      <p class="mini-note">${K.parts.length} ${u("partsWord")} &middot; ${total} ${u("min")}</p>`}
+      <button class="sec-toggle" data-act="glance" aria-expanded="${open}" aria-controls="agenda"><h2 class="sec">${u("glance")}</h2><span class="tg"><svg width="14" height="9" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+      ${open ? "" : `<button class="hit" data-act="glance" aria-expanded="false" aria-controls="agenda" aria-label="${u("expand")}: ${u("glance")}"><ol class="hstep">${K.parts.map((p, i) => `<li class="tone-${PART_TONE[i]}"><span class="hs-t">${clock(st[i])}</span><i class="hs-dot"></i><b>${esc(p.name)}</b><small>${p.min} ${u("min")}</small></li>`).join("")}</ol>
+      <span class="mini-note">${K.parts.length} ${u("partsWord")} &middot; ${total} ${u("min")}</span></button>`}
       <div class="agenda" id="agenda" ${open ? "" : "hidden"} aria-label="${u("glance")}">
         ${K.parts.map((p, i) => `
           <a class="ag-row tone-${PART_TONE[i]}" href="#/run">
             <span class="ag-t">${clock(st[i])}</span>
+            <i class="ag-dot" aria-hidden="true"></i>
             <span class="ag-n"><b>${esc(p.name)}</b><small>${u("slides")} ${esc(p.slides)}</small></span>
             <span class="ag-bar" aria-hidden="true"><i style="left:${st[i] / total * 100}%;width:${Math.max(p.min / total * 100, 1.2)}%"></i></span>
             <span class="ag-m">${p.min} ${u("min")}</span>
