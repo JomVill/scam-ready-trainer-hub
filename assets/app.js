@@ -85,6 +85,24 @@
     files: ["Files", "Files"], studyProgress: ["Your progress", "Progress mo"],
     stepsLeft: ["Express modules first: 2 and 4 are what you will teach.", "Unahin ang Express modules: 2 at 4 ang ituturo mo."],
     min: ["min", "min"], minutes: ["Minutes", "Minuto"], modulesWord: ["Modules", "Modules"], startsAt: ["Starts", "Simula"],
+    homeTitle: ["Scam Ready Trainer Hub", "Scam Ready Trainer Hub"],
+    homeLede: ["Scam Ready ASEAN teaches people to spot scams and act fast when one happens. As a Master Trainer, you first learn the lessons yourself, then run a 60-minute Express Training for your community. This hub holds everything for both.",
+               "Tinuturuan ng Scam Ready ASEAN ang mga tao na makakita ng scam at kumilos agad kapag nangyari ito. Bilang Master Trainer, aaralin mo muna ang lessons, tapos magpapatakbo ka ng 60-minutong Express Training para sa komunidad mo. Nandito ang lahat para sa dalawa."],
+    homeAsk: ["Where are you right now? Pick one.", "Nasaan ka na ngayon? Pumili ng isa."],
+    pathA: ["Start here if you are new", "Dito magsimula kung bago ka"], pathB: ["When you have a session coming up", "Kapag may session ka na"],
+    learnTitle: ["Learn the lessons", "Aralin ang lessons"],
+    learnBody: ["Go through the six Training of Trainers modules at your own pace. Modules 2 and 4 are the ones you will teach.", "Tapusin ang anim na Training of Trainers modules sa sarili mong oras. Modules 2 at 4 ang ituturo mo."],
+    l1t: ["Watch each module video", "Panoorin ang bawat module video"], l1b: ["About 10 to 20 minutes each.", "Mga 10 hanggang 20 minuto bawat isa."],
+    l2t: ["Read the Master Trainer guide", "Basahin ang Master Trainer guide"], l2b: ["Plus the Philippine country focus and worksheets.", "Kasama ang Philippine country focus at worksheets."],
+    l3t: ["Do a practice run", "Mag-practice run"], l3b: ["Read the script and click through the deck once.", "Basahin ang script at i-browse ang deck nang isang beses."],
+    learnGo: ["Start the study path", "Simulan ang pag-aaral"], learnGoOn: ["Continue the study path", "Ituloy ang pag-aaral"],
+    planTitle: ["Plan and run a session", "Magplano at magpatakbo ng session"],
+    planBody: ["Tell the hub who you are training and how. It lines up the right deck, then walks you through the session.", "Sabihin kung sino ang tuturuan mo at paano. Ihahanda ng hub ang tamang deck at gagabayan ka sa session."],
+    p1t: ["Get your deck and handouts", "Kunin ang deck at handouts"], p1b: ["then make your own copy.", "tapos gumawa ng sariling kopya."], p1b0: ["Choose your audience above first.", "Piliin muna ang audience sa itaas."],
+    p2t: ["Follow the run of show", "Sundan ang run of show"], p2b: ["Slide by slide cues with a 60-minute timer.", "Cues bawat slide at may 60-minutong timer."],
+    p3t: ["Tick the checklist", "I-tick ang checklist"], p3b: ["Before you start and after you finish.", "Bago magsimula at pagkatapos."],
+    choose: ["Choose...", "Pumili..."],
+    planGo: ["Open the session kit", "Buksan ang session kit"],
     prepare: ["Prepare", "Paghahanda"], during: ["During the session", "Habang nasa session"], afterwards: ["Before and after", "Bago at pagkatapos"],
     implBy: ["Implemented in the Philippines by", "Ipinapatupad sa Pilipinas ng"], progOf: ["A programme of", "Programa ng"],
     overrun: ["Script timings add up to {n} min. Use Short on time to fit 60.", "{n} min ang kabuuan ng script timings. Gamitin ang Kulang sa oras para magkasya sa 60."],
@@ -101,29 +119,65 @@
   const starts = () => { let c = 0; return K.parts.map(p => { const s = c; c += p.min; return s; }); };
 
   function home() {
-    if (!pref.audience || !pref.mode) return onboarding();
     const a = K.audiences.find(x => x.id === pref.audience);
-    const online = pref.mode === "online";
+    const ready = !!(a && pref.mode);
+    const online = pref.mode !== "f2f";
+    const done = store.get("study", {});
+    const ids = [...K.modules.map(m => "m" + m.n), ...K.prep.map(p => p.id)];
+    const n = ids.filter(id => done[id]).length;
+    const step = (num, title, body) => `<li><span class="sn">${num}</span><div><b>${title}</b><p>${body}</p></div></li>`;
     return `
-      <section class="intro">
-        <div>
-          <p class="kicker">${u("nextSession")}</p>
-          <h1>${esc(a.name)}, ${online ? "online" : u("f2f").toLowerCase()}</h1>
-          <p class="lede">${u("twoSkills")}</p>
-          <div class="actions">
-            <a class="btn" href="${drive(a.decks[pref.mode])}" ${ext}>${u("openDeck")}</a>
-            <a class="btn line" href="#/run">${u("run")}</a>
-            <button class="link" data-act="reset">${u("change")}</button>
-          </div>
-        </div>
-        <dl class="figs">
-          <div><dt>${u("minutes")}</dt><dd>60</dd></div>
-          <div><dt>${u("slides")}</dt><dd>${online ? 47 : 49}</dd></div>
-          <div><dt>${u("modulesWord")}</dt><dd>2 + 4</dd></div>
-        </dl>
+      <section class="welcome">
+        <h1>${u("homeTitle")}</h1>
+        <p class="lede">${u("homeLede")}</p>
+        <p class="muted">${u("homeAsk")}</p>
       </section>
-      ${timeline()}
-      <p class="tipline"><b>${u("tip")}.</b> ${t(a.tip)}</p>
+
+      <section class="paths">
+        <article class="path learn">
+          <p class="path-k">${u("pathA")}</p>
+          <h2>${u("learnTitle")}</h2>
+          <p>${u("learnBody")}</p>
+          <ol class="steps3">
+            ${step(1, u("l1t"), u("l1b"))}
+            ${step(2, u("l2t"), u("l2b"))}
+            ${step(3, u("l3t"), u("l3b"))}
+          </ol>
+          <div class="path-foot">
+            <a class="btn" href="#/study">${n ? u("learnGoOn") : u("learnGo")}</a>
+            <span class="muted small">${n} / ${ids.length} ${u("done")}</span>
+          </div>
+        </article>
+
+        <article class="path plan">
+          <p class="path-k">${u("pathB")}</p>
+          <h2>${u("planTitle")}</h2>
+          <p>${u("planBody")}</p>
+          <div class="picker">
+            <label for="sel-aud">${u("audience")}
+              <select id="sel-aud" data-pick="audience"><option value="">${u("choose")}</option>${K.audiences.map(x => `<option value="${x.id}" ${pref.audience === x.id ? "selected" : ""}>${x.name}</option>`).join("")}</select></label>
+            <label for="sel-mode">${u("how")}
+              <select id="sel-mode" data-pick="mode"><option value="">${u("choose")}</option><option value="online" ${pref.mode === "online" ? "selected" : ""}>${u("online")}</option><option value="f2f" ${pref.mode === "f2f" ? "selected" : ""}>${u("f2f")}</option></select></label>
+          </div>
+          <ol class="steps3">
+            ${step(1, u("p1t"), ready ? `<a href="${drive(a.decks[pref.mode])}" ${ext}>${u("openDeck")}</a>, ${u("p1b")}` : u("p1b0"))}
+            ${step(2, u("p2t"), u("p2b"))}
+            ${step(3, u("p3t"), u("p3b"))}
+          </ol>
+          <div class="path-foot">
+            <a class="btn" href="#/kit">${u("planGo")}</a>
+            <a class="link" href="#/run">${u("run")}</a>
+            <a class="link" href="#/checklist">${u("checklist")}</a>
+          </div>
+        </article>
+      </section>
+
+      <section class="about">
+        <h2>${u("glance")}</h2>
+        <p class="muted">${u("twoSkills")}</p>
+        ${timeline()}
+      </section>
+
       <section class="atts" aria-label="${u("attitudes")}">
         <h2>${u("attitudes")}</h2>
         ${lang === "en" ? `<p class="muted">${u("attNote")}</p>` : ""}
@@ -395,6 +449,7 @@
     }
   });
   $app.addEventListener("change", e => {
+    if (e.target.dataset.pick) { pref[e.target.dataset.pick] = e.target.value || null; store.set("pref", pref); render(true); return; }
     if (e.target.dataset.study) {
       const d = store.get("study", {}); d[e.target.dataset.study] = e.target.checked; store.set("study", d); render(true); return;
     }
