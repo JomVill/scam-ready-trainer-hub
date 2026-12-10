@@ -108,6 +108,7 @@
     startHere: ["Start here if you are new", "Dito magsimula kung bago ka"], openKit: ["Pick your audience", "Piliin ang audience"],
     pickFirst: ["Pick both to get your deck.", "Piliin pareho para makuha ang deck."],
     f1: ["Read the script", "Basahin ang script"], f3: ["Red flags, Scam or Legit, card sort", "Red flags, Scam or Legit, card sort"],
+    collapse: ["Collapse", "I-collapse"], expand: ["Expand", "I-expand"], partsWord: ["parts", "bahagi"],
     yourSession: ["Your session", "Ang session mo"], stepsTitle: ["Four steps", "Apat na hakbang"], yours: ["Yours", "Sa iyo"],
     choose: ["Choose...", "Pumili..."],
     planGo: ["Open the session kit", "Buksan ang session kit"],
@@ -151,8 +152,12 @@
 
   function timeline() {
     const st = starts(), total = K.parts.reduce((n, p) => n + p.min, 0);
+    const open = store.get("ui", {}).glance === true;
     return `
-      <div class="agenda" aria-label="${u("glance")}">
+      <button class="sec-toggle" data-act="glance" aria-expanded="${open}" aria-controls="agenda"><h2 class="sec">${u("glance")}</h2><span class="tg"><span>${open ? u("collapse") : u("expand")}</span><svg width="14" height="9" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+      ${open ? "" : `<div class="mini" aria-hidden="true">${K.parts.map((p, i) => `<i class="tone-${PART_TONE[i]}" style="flex:${p.min} 1 0" title="${esc(p.name)}, ${p.min} ${u("min")}"></i>`).join("")}</div>
+      <p class="mini-note">${K.parts.length} ${u("partsWord")} &middot; ${total} ${u("min")}</p>`}
+      <div class="agenda" id="agenda" ${open ? "" : "hidden"} aria-label="${u("glance")}">
         ${K.parts.map((p, i) => `
           <a class="ag-row tone-${PART_TONE[i]}" href="#/run">
             <span class="ag-t">${clock(st[i])}</span>
@@ -241,15 +246,18 @@
     const sel = (id, key, kind, opts) => `<label for="${id}">${u(key)}<select id="${id}" data-pick="${kind}"><option value="">${u("choose")}</option>${opts}</select></label>`;
     const rows = items => `<ul class="rows">${items.join("")}</ul>`;
     const row = (name, use, act) => `<li><div><b>${name}</b><span>${use}</span></div><div class="row-act">${act}</div></li>`;
+    const sideOpen = store.get("ui", {}).side !== false;
+    const chev = dir => `<svg width="9" height="14" viewBox="0 0 8 12" aria-hidden="true" style="transform:rotate(${dir ? 0 : 180}deg)"><path d="M6.5 1L1.5 6l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     return `
       <div class="page-top">
         <h1>${u("planTitle")}</h1>
         <p class="lede">${u("planBody")}</p>
       </div>
-      <div class="sess">
+      <div class="sess ${sideOpen ? "" : "rail"}">
         <aside class="side">
-          <div class="side-card">
-            <h2>${u("yourSession")}</h2>
+          ${sideOpen ? "" : `<button class="rail-btn" data-act="side" aria-expanded="false" aria-label="${u("expand")}: ${u("yourSession")}">${chev(false)}<span class="rail-label">${ready ? `${esc(a.name)} &middot; ${pref.mode === "online" ? "Online" : u("f2f")}` : u("yourSession")}</span></button>`}
+          <div class="side-card" ${sideOpen ? "" : "hidden"}>
+            <div class="side-head"><h2>${u("yourSession")}</h2><button class="icon-btn" data-act="side" aria-expanded="true" aria-label="${u("collapse")}: ${u("yourSession")}">${chev(true)}</button></div>
             ${sel("sel-aud", "audience", "audience", K.audiences.map(x => `<option value="${x.id}" ${pref.audience === x.id ? "selected" : ""}>${x.name}</option>`).join(""))}
             ${sel("sel-mode", "how", "mode", `<option value="online" ${pref.mode === "online" ? "selected" : ""}>${u("online")}</option><option value="f2f" ${pref.mode === "f2f" ? "selected" : ""}>${u("f2f")}</option>`)}
             ${ready ? `<a class="btn wide" href="${drive(a.decks[pref.mode])}" ${ext}>${u("openDeck")}</a>
@@ -266,7 +274,6 @@
             <li><a href="#/checklist"><b>${u("checklist")}</b><span>${u("p3b")}</span></a></li>
           </ol>
 
-          <h2 class="sec">${u("glance")}</h2>
           ${timeline()}
 
           <h2 class="sec">${u("worksheets")}</h2>
@@ -278,16 +285,6 @@
           <h2 class="sec">${u("decks")}</h2>
           ${rows(K.audiences.map(x => row(`${x.name}${x.id === pref.audience ? ` <span class="mine-tag">${u("yours")}</span>` : ""}`, "", `<a class="btn alt sm" href="${drive(x.decks.online)}" ${ext}>Online</a><a class="btn alt sm" href="${drive(x.decks.f2f)}" ${ext}>${u("f2f")}</a>`)))}
           <p class="small"><a href="${K.folder}" ${ext}>${u("kitFolder")}</a></p>
-
-          <h2 class="sec">${u("attitudes")}</h2>
-          ${lang === "en" ? `<p class="muted">${u("attNote")}</p>` : ""}
-          <div class="att-row">${K.attitudes.map(x => `
-            <div class="att ${x.id}">
-              <h3>${x.name}</h3>
-              ${lang === "en" && x.gloss ? `<p class="att-gloss">${esc(x.gloss)}</p>` : ""}
-              <p class="att-line">${t(x.line)}</p>
-              <ul>${x.points.map(p => `<li>${t(p)}</li>`).join("")}</ul>
-            </div>`).join("")}</div>
         </div>
       </div>`;
   }
@@ -385,6 +382,8 @@
     });
     document.querySelectorAll("#langswitch button").forEach(b => { b.classList.toggle("on", b.dataset.lang === lang); b.setAttribute("aria-pressed", b.dataset.lang === lang); });
     const f = document.getElementById("foot-text"); if (f) f.textContent = u("footer");
+    const fa = document.getElementById("foot-atts");
+    if (fa) fa.innerHTML = `<h2>${u("attitudes")}</h2><div class="fa-row">${K.attitudes.map(x => `<div class="fa ${x.id}"><b>${x.name}</b>${lang === "en" && x.gloss ? `<span class="fa-g">${esc(x.gloss)}</span>` : ""}<span>${t(x.line)}</span></div>`).join("")}</div>`;
     document.querySelectorAll("[data-ui]").forEach(el => { el.textContent = u(el.dataset.ui); });
   }
   function render(keepScroll) {
@@ -419,6 +418,8 @@
     }
     if (b.dataset.copy) { navigator.clipboard?.writeText(b.dataset.copy); b.textContent = u("copied"); }
     switch (b.dataset.act) {
+      case "side": { const ui = store.get("ui", {}); ui.side = ui.side === false; store.set("ui", ui); render(true); break; }
+      case "glance": { const ui = store.get("ui", {}); ui.glance = !ui.glance; store.set("ui", ui); render(true); break; }
       case "go": location.hash = "#/home"; render(); break;
       case "reset": pref = { audience: null, mode: null }; store.set("pref", pref); render(); break;
       case "clearcheck": store.set("check", {}); render(true); break;
