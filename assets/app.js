@@ -167,30 +167,41 @@
       </section>`;
   }
 
-  function timeline(force) {
-    const st = starts(), total = K.parts.reduce((n, p) => n + p.min, 0);
-    const open = force || store.get("ui", {}).glance === true;
-    if (force) return `<div class="agenda" id="agenda" aria-label="${u("glance")}">${K.parts.map((p, i) => `
-          <a class="ag-row tone-${PART_TONE[i]}" href="#/run">
+  const agOpen = new Set();
+  function agRow(p, i, st, total) {
+    const f2f = pref.mode === "f2f", on = agOpen.has(i);
+    return `<div class="ag-item tone-${PART_TONE[i]}">
+          <button class="ag-row" data-ag="${i}" aria-expanded="${on}" aria-controls="ag${i}">
             <span class="ag-t">${clock(st[i])}</span>
             <i class="ag-dot" aria-hidden="true"></i>
             <span class="ag-n"><b>${esc(p.name)}</b><small>${u("slides")} ${esc(p.slides)}</small></span>
             <span class="ag-bar" aria-hidden="true"><i style="left:${st[i] / total * 100}%;width:${Math.max(p.min / total * 100, 1.2)}%"></i></span>
-            <span class="ag-m">${p.min} ${u("min")}</span>
-          </a>`).join("")}<p class="ag-note">${total > 60 ? u("overrun").replace("{n}", total) : ""}</p></div>`;
+            <span class="ag-m">${p.min} ${u("min")}<svg class="ag-chev" width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <div class="ag-detail" id="ag${i}" ${on ? "" : "hidden"}>${p.items.map(it => `
+            <div class="slide"><div class="n">${it.s}</div><div>
+              <div><b>${esc(it.t)}</b> ${it.badge ? badge(it.badge) : ""}</div>
+              ${it.say ? `<p class="cue"><b>SAY</b> ${t(it.say)}</p>` : ""}
+              ${it.ask ? `<p class="cue"><b>ASK</b> ${t(it.ask)}</p>` : ""}
+              ${it.note ? `<p class="cue"><b>NOTE</b> ${t(it.note)}</p>` : ""}
+              ${f2f && it.f2f ? `<div class="f2f">${u("faceToFace")}: ${t(it.f2f)}</div>` : ""}
+              ${it.warn ? `<div class="warn">${t(it.warn)}</div>` : ""}
+            </div></div>`).join("")}</div>
+        </div>`;
+  }
+
+  function timeline(force) {
+    const st = starts(), total = K.parts.reduce((n, p) => n + p.min, 0);
+    const open = force || store.get("ui", {}).glance === true;
+    if (force) return `<div class="agenda" id="agenda" aria-label="${u("glance")}">${K.parts.map((p, i) => `
+          ${agRow(p, i, st, total)}`).join("")}<p class="ag-note">${total > 60 ? u("overrun").replace("{n}", total) : ""}</p></div>`;
     return `
       <button class="sec-toggle" data-act="glance" aria-expanded="${open}" aria-controls="agenda"><h2 class="sec">${u("glance")}</h2><span class="tg"><svg width="14" height="9" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       ${open ? "" : `<button class="hit" data-act="glance" aria-expanded="false" aria-controls="agenda" aria-label="${u("expand")}: ${u("glance")}"><ol class="hstep">${K.parts.map((p, i) => `<li class="tone-${PART_TONE[i]}"><span class="hs-t">${clock(st[i])}</span><i class="hs-dot"></i><b>${esc(p.name)}</b><small>${p.min} ${u("min")}</small></li>`).join("")}</ol>
       <span class="mini-note">${K.parts.length} ${u("partsWord")} &middot; ${total} ${u("min")}</span></button>`}
       <div class="agenda" id="agenda" ${open ? "" : "hidden"} aria-label="${u("glance")}">
         ${K.parts.map((p, i) => `
-          <a class="ag-row tone-${PART_TONE[i]}" href="#/run">
-            <span class="ag-t">${clock(st[i])}</span>
-            <i class="ag-dot" aria-hidden="true"></i>
-            <span class="ag-n"><b>${esc(p.name)}</b><small>${u("slides")} ${esc(p.slides)}</small></span>
-            <span class="ag-bar" aria-hidden="true"><i style="left:${st[i] / total * 100}%;width:${Math.max(p.min / total * 100, 1.2)}%"></i></span>
-            <span class="ag-m">${p.min} ${u("min")}</span>
-          </a>`).join("")}
+          ${agRow(p, i, st, total)}`).join("")}
         <p class="ag-note">${total > 60 ? u("overrun").replace("{n}", total) : ""}</p>
       </div>`;
   }
@@ -455,6 +466,10 @@
     const b = e.target.closest("button,[data-toggle]");
     if (!b) return;
     if (b.id === "soundbtn") { sound = !sound; store.set("sound", sound); applySound(); const i = b.querySelector("jigg-icon"); if (i && i.play) i.play(); return; }
+    if (b.dataset.ag !== undefined) {
+      const i = +b.dataset.ag, d = document.getElementById("ag" + i), on = d.hidden;
+      d.hidden = !on; b.setAttribute("aria-expanded", String(on)); on ? agOpen.add(i) : agOpen.delete(i); return;
+    }
     if (b.dataset.lang) { lang = b.dataset.lang; store.set("lang", lang); render(true); return; }
     if (!$app.contains(b)) return;
     if (b.dataset.aud) { pref.audience = b.dataset.aud; store.set("pref", pref); render(true); }
