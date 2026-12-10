@@ -8,25 +8,25 @@ window.KIT = {
   script: "https://drive.google.com/file/d/1KMyXNbaWTXRqkPSY7jIHTSbYZhUUNRT7/view",
 
   attitudes: [
-    { id: "magdamot", name: "Magdamot", color: "#e0563b",
+    { id: "magdamot", gloss: "Be stingy with your details", name: "Magdamot", color: "#e0563b",
       line: { en: "Think, don't get carried away.", tl: "Mag-isip, hindi padala." },
       points: [
         { en: "Never give out your OTP, PIN, password or other codes.", tl: "Huwag ibigay ang OTP, PIN, password at iba pang codes." },
         { en: "Think twice before clicking a link or scanning a QR.", tl: "Think twice bago mag-click ng link o mag-scan ng QR." },
         { en: "Verify before you trust.", tl: "Verify muna bago magtiwala." }] },
-    { id: "magduda", name: "Magduda", color: "#f2a541",
+    { id: "magduda", gloss: "Be doubtful", name: "Magduda", color: "#f2a541",
       line: { en: "When in doubt, don't go ahead.", tl: "Kapag may duda, wag ituloy." },
       points: [
         { en: "Check the source.", tl: "Check the source." },
         { en: "Too good to be true? It's probably a scam.", tl: "Too good to be true? Malamang scam 'yan." },
         { en: "Confirm through official channels, not a post.", tl: "Confirm sa official channels, hindi sa post lang." }] },
-    { id: "mangisnab", name: "Mang-isnab", color: "#3a86c8",
+    { id: "mangisnab", gloss: "Snub strangers", name: "Mang-isnab", color: "#3a86c8",
       line: { en: "Not every call or message is meant for you.", tl: "Hindi lahat ng tawag o mensahe ay para sa'yo." },
       points: [
         { en: "Don't answer calls from unknown numbers.", tl: "Wag sagutin ang tawag mula sa unknown numbers." },
         { en: "Don't reply to messages from unknown senders.", tl: "Wag mag-reply sa messages mula sa hindi kilala." },
         { en: "Ignore, delete and block.", tl: "Ignore, delete at block." }] },
-    { id: "magsumbong", name: "Magsumbong", color: "#2f9e6b",
+    { id: "magsumbong", gloss: "Report it", name: "Magsumbong", color: "#2f9e6b",
       line: { en: "Report the scam so no one else falls for it.", tl: "Isumbong ang scam, para walang mabiktima." },
       points: [
         { en: "Report scams to 1326 (24/7 hotline).", tl: "Report scams sa 1326 (24/7 hotline)." },

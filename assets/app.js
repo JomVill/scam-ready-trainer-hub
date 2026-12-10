@@ -25,7 +25,8 @@
                 "60 minuto, dalawang skills: <b>Identify</b> (huminto at mag-check bago kumilos) at <b>Respond &amp; Report</b> (ang unang limang minuto pagkatapos ma-scam)."],
     openDeck: ["Open your deck", "Buksan ang deck mo"], preCheck: ["Pre-session checklist", "Checklist bago ang session"],
     change: ["Change session", "Palitan ang session"], tip: ["Audience tip", "Tip para sa audience"],
-    attitudes: ["The four Kontra Scam Attitudes", "Ang apat na Kontra Scam Attitudes"], glance: ["Session at a glance", "Buod ng session"],
+    attitudes: ["The four Kontra Scam Attitudes", "Ang apat na Kontra Scam Attitudes"],
+    attNote: ["The names stay as they appear in the official curriculum, with an English meaning under each.", ""], glance: ["Session at a glance", "Buod ng session"],
     part: ["Part", "Bahagi"], slides: ["Slides", "Slides"], time: ["Time", "Oras"],
     step: ["Step", "Hakbang"], of: ["of", "sa"],
     welcome: ["Mabuhay, Master Trainer!", "Mabuhay, Master Trainer!"],
@@ -84,6 +85,7 @@
     files: ["Files", "Files"], studyProgress: ["Your progress", "Progress mo"],
     stepsLeft: ["Express modules first: 2 and 4 are what you will teach.", "Unahin ang Express modules: 2 at 4 ang ituturo mo."],
     min: ["min", "min"], minutes: ["Minutes", "Minuto"], modulesWord: ["Modules", "Modules"], startsAt: ["Starts", "Simula"],
+    prepare: ["Prepare", "Paghahanda"], during: ["During the session", "Habang nasa session"], afterwards: ["Before and after", "Bago at pagkatapos"],
     implBy: ["Implemented in the Philippines by", "Ipinapatupad sa Pilipinas ng"], progOf: ["A programme of", "Programa ng"],
     overrun: ["Script timings add up to {n} min. Use Short on time to fit 60.", "{n} min ang kabuuan ng script timings. Gamitin ang Kulang sa oras para magkasya sa 60."],
     footer: ["Scam Ready ASEAN is a programme of the ASEAN Foundation with support from Google.org, implemented in the Philippines by SmartCT. Curriculum by the Internet Society (ISOC), enhanced by the Global Cyber Alliance (GCA). Used under license. For Master Trainers. Verify hotline numbers before each session.",
@@ -124,9 +126,11 @@
       <p class="tipline"><b>${u("tip")}.</b> ${t(a.tip)}</p>
       <section class="atts" aria-label="${u("attitudes")}">
         <h2>${u("attitudes")}</h2>
+        ${lang === "en" ? `<p class="muted">${u("attNote")}</p>` : ""}
         <div class="att-row">${K.attitudes.map(x => `
           <div class="att ${x.id}">
             <h3>${x.name}</h3>
+            ${lang === "en" && x.gloss ? `<p class="att-gloss">${esc(x.gloss)}</p>` : ""}
             <p class="att-line">${t(x.line)}</p>
             <ul>${x.points.map(p => `<li>${t(p)}</li>`).join("")}</ul>
           </div>`).join("")}</div>
@@ -339,7 +343,7 @@
   const routes = { home, study, kit, run, keys, checklist, hotlines };
   function chrome(r) {
     document.documentElement.lang = lang === "tl" ? "fil" : "en";
-    document.querySelectorAll("#nav a").forEach(a => {
+    document.querySelectorAll("#nav a, .footnav a").forEach(a => {
       const key = a.getAttribute("href").replace("#/", "");
       a.textContent = u(key);
       if (key === r) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
