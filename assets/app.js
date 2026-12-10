@@ -17,6 +17,7 @@
   const L = v => (v && typeof v === "object" && !Array.isArray(v)) ? (v[lang] ?? v.en) : v;
   const t = v => esc(L(v));
   const UI = {
+    soundOn: ["Sound on", "Naka-on ang tunog"], soundOff: ["Sound off", "Naka-off ang tunog"],
     home: ["Home", "Home"], study: ["Learn", "Pag-aaral"], kit: ["Run a session", "Session"],
     run: ["Run of show", "Daloy ng session"], keys: ["Answer keys", "Mga sagot"], checklist: ["Checklist", "Checklist"],
     hotlines: ["Hotlines", "Hotlines"],
@@ -150,14 +151,14 @@
         <h1>${u("homeQ")}</h1>
         <p class="lede">${u("homeSub")}</p>
         <div class="doors">
-          <a class="door learn" href="#/study">
-            <svg class="door-art" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-opacity="0.2" fill-rule="evenodd" d="M8 2L17.75 2A2.24 2.24 0 0 1 20 4.25L20 16.75A0.75 0.75 0 0 1 19.25 17.5L4.75 17.5A0.75 0.75 0 0 1 4 16.75L4 6A3.99 3.99 0 0 1 8 2ZM15 7L9 7A0.75 0.75 0 0 0 9 8.5L15 8.5A0.75 0.75 0 0 0 15 7Z"/><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.75L17.75 2.75A1.5 1.5 0 0 1 19.25 4.25L19.25 19.75A1.5 1.5 0 0 1 17.75 21.25L8 21.25A3.25 3.25 0 0 1 4.75 18L4.75 6A3.25 3.25 0 0 1 8 2.75Z"/><path d="M8 2.75L17.75 2.75A1.5 1.5 0 0 1 19.25 4.25L19.25 16.75L4.75 16.75L4.75 6A3.25 3.25 0 0 1 8 2.75Z"/><path d="M9 7.75L15 7.75"/></g></svg>
+          <a class="door learn jh" href="#/study"><span class="door-art">${ji("book",200)}</span>
+            
             <span class="door-t">${u("learnTitle")}</span>
             <span class="door-s">${u("learnShort")}</span>
             <span class="door-go">${n ? `${n} / ${total} ${u("done")}` : u("startHere")} <span aria-hidden="true">&rarr;</span></span>
           </a>
-          <a class="door plan" href="#/kit">
-            <svg class="door-art" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-opacity="0.2" fill-rule="evenodd" d="M2.17 10.18A9.99 9.99 0 0 0 13.82 21.83A9.99 9.99 0 0 0 21.3 8.32A9.98 9.98 0 0 0 8.32 2.7A9.98 9.98 0 0 0 2.17 10.18ZM5.61 13.18A6.5 6.5 0 0 1 18.04 9.61A6.5 6.5 0 0 1 6.56 15.56A6.48 6.48 0 0 1 5.61 13.18Z"/><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.75 12A9.25 9.25 0 0 1 21.25 12A9.25 9.25 0 0 1 2.75 12Z"/><path d="M12 6.75L12 11.73A0.5 0.5 0 0 0 12.23 12.15L15.5 14.25"/></g></svg>
+          <a class="door plan jh" href="#/kit"><span class="door-art">${ji("clock",200)}</span>
+            
             <span class="door-t">${u("planTitle")}</span>
             <span class="door-s">${u("planShort")}</span>
             <span class="door-go">${u("openKit")} <span aria-hidden="true">&rarr;</span></span>
@@ -303,7 +304,7 @@
       </ul>`;
     return `
       <ol class="stepper" aria-label="${u("planTitle")}">${names.map((n, i) => `
-        <li class="${i + 1 === step ? "cur" : ""} ${i + 1 < step ? "past" : ""}"><button data-step="${i + 1}" ${i + 1 > 1 && !ready ? "disabled" : ""} ${i + 1 === step ? 'aria-current="step"' : ""}><span class="dot">${i + 1 < step ? "&#10003;" : i + 1}</span><span class="nm">${n}</span></button></li>`).join("")}
+        <li class="jh ${i + 1 === step ? "cur" : ""} ${i + 1 < step ? "past" : ""}"><button data-step="${i + 1}" ${i + 1 > 1 && !ready ? "disabled" : ""} ${i + 1 === step ? 'aria-current="step"' : ""}><span class="dot">${i + 1 < step ? "&#10003;" : i + 1}</span><span class="nm">${ji(STEP_ICON[i], 18)}<span>${n}</span></span></button></li>`).join("")}
       </ol>
       <section class="wiz">
         <p class="kicker">${u("stepWord")} ${step} ${u("of")} 5${ready && step > 1 ? ` &middot; ${esc(a.name)}, ${pref.mode === "online" ? "online" : u("f2f").toLowerCase()}` : ""}</p>
@@ -389,7 +390,7 @@
     return `
       <div class="page-head"><h1>${u("phHot")}</h1>
       <p class="notice">${u("phHotSub")}</p></div>
-      <div class="grid g2">${K.hotlines.map(h => `<div class="card hot-card"><div class="hot">${t(h.num)}</div><b>${t(h.name)}</b><p class="muted small">${t(h.note)}</p></div>`).join("")}</div>
+      <div class="grid g2">${K.hotlines.map(h => `<div class="card hot-card jh">${ji("phone", 28)}<div class="hot">${t(h.num)}</div><b>${t(h.name)}</b><p class="muted small">${t(h.note)}</p></div>`).join("")}</div>
       <div class="card"><h2>${u("report3")}</h2><ol>${K.reportSteps.map(s => `<li>${L(s)}</li>`).join("")}</ol>
         <p class="small muted">${u("not1326")}</p></div>
       <div class="card"><h2>${u("byType")}</h2><div class="table-wrap"><table><tr><th>${u("scam")}</th><th>${u("reportTo")}</th></tr>
@@ -397,6 +398,25 @@
       </table></div><p class="small">${u("always")}</p></div>`;
   }
 
+  // ---------- Jiggicons (free set) ----------
+  const ji = (name, size = 24, variant = "duotone") => `<jigg-icon name="${name}" variant="${variant}" size="${size}" animate="none" aria-hidden="true"></jigg-icon>`;
+  let sound = store.get("sound", false) === true;
+  const applySound = () => {
+    document.querySelectorAll("jigg-icon").forEach(i => { if (sound) i.setAttribute("sound", ""); else i.removeAttribute("sound"); });
+    const b = document.getElementById("soundbtn");
+    if (b) { b.setAttribute("aria-pressed", String(sound)); b.querySelector(".sl").textContent = u(sound ? "soundOn" : "soundOff"); b.classList.toggle("on", sound); b.setAttribute("aria-label", u(sound ? "soundOn" : "soundOff")); }
+  };
+  let lastJh = null;
+  document.addEventListener("mouseover", e => {
+    const h = e.target.closest && e.target.closest(".jh");
+    if (h === lastJh) return; lastJh = h;
+    const i = h && h.querySelector("jigg-icon");
+    if (i && i.play) i.play();
+  });
+  document.addEventListener("focusin", e => { const h = e.target.closest && e.target.closest(".jh"); const i = h && h.querySelector("jigg-icon"); if (i && i.play) i.play(); });
+
+  const STEP_ICON = ["calendar", "laptop", "folder", "megaphone", "trophy"];
+  const AT_ICON = { magdamot: "lock", magduda: "eye", mangisnab: "door", magsumbong: "bell" };
   // ---------- Router + chrome ----------
   const routes = { home, study, kit, run, keys, checklist, hotlines };
   function chrome(r) {
@@ -409,8 +429,9 @@
     document.querySelectorAll("#langswitch button").forEach(b => { b.classList.toggle("on", b.dataset.lang === lang); b.setAttribute("aria-pressed", b.dataset.lang === lang); });
     const f = document.getElementById("foot-text"); if (f) f.textContent = u("footer");
     const fa = document.getElementById("foot-atts");
-    if (fa) fa.innerHTML = `<h2>${u("attitudes")}</h2><div class="fa-row">${K.attitudes.map(x => `<div class="fa ${x.id}"><b>${x.name}</b>${lang === "en" && x.gloss ? `<span class="fa-g">${esc(x.gloss)}</span>` : ""}<span>${t(x.line)}</span></div>`).join("")}</div>`;
+    if (fa) fa.innerHTML = `<h2>${u("attitudes")}</h2><div class="fa-row">${K.attitudes.map(x => `<div class="fa jh ${x.id}"><b>${ji(AT_ICON[x.id], 22)}${x.name}</b>${lang === "en" && x.gloss ? `<span class="fa-g">${esc(x.gloss)}</span>` : ""}<span>${t(x.line)}</span></div>`).join("")}</div>`;
     document.querySelectorAll("[data-ui]").forEach(el => { el.textContent = u(el.dataset.ui); });
+    applySound();
   }
   function render(keepScroll) {
     const r = (location.hash.replace("#/", "") || "home");
@@ -433,6 +454,7 @@
     if (sk) { e.preventDefault(); $app.focus(); return; }
     const b = e.target.closest("button,[data-toggle]");
     if (!b) return;
+    if (b.id === "soundbtn") { sound = !sound; store.set("sound", sound); applySound(); const i = b.querySelector("jigg-icon"); if (i && i.play) i.play(); return; }
     if (b.dataset.lang) { lang = b.dataset.lang; store.set("lang", lang); render(true); return; }
     if (!$app.contains(b)) return;
     if (b.dataset.aud) { pref.audience = b.dataset.aud; store.set("pref", pref); render(true); }
