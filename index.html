@@ -9,10 +9,11 @@
 <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
+<a class="skip" href="#app">Skip to content</a>
 <header class="top">
   <div class="top-inner">
-    <div class="logo"><span class="logo-mark"><i></i><i></i><i></i><i></i></span> Scam Ready Trainer Hub</div>
-    <nav class="tabs" id="nav">
+    <a class="logo" href="#/home" aria-label="Scam Ready Trainer Hub, home"><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Scam Ready<small>Trainer Hub</small></span></a>
+    <nav class="tabs" id="nav" aria-label="Main">
       <a href="#/home">Home</a>
       <a href="#/study">Study path</a>
       <a href="#/kit">Session kit</a>
@@ -21,15 +22,17 @@
       <a href="#/checklist">Checklist</a>
       <a href="#/hotlines">Hotlines</a>
     </nav>
-    <div class="langsw" id="langswitch" aria-label="Language">
-      <button data-lang="en">EN</button><button data-lang="tl">Taglish</button>
+    <div class="langsw" id="langswitch" role="group" aria-label="Language">
+      <button data-lang="en" aria-label="English">EN</button><button data-lang="tl">Taglish</button>
     </div>
   </div>
 </header>
-<main id="app"></main>
+<main id="app" tabindex="-1"></main>
 <footer>
-  <div class="partners" id="partners"></div>
-  <p id="foot-text"></p>
+  <div class="foot-inner">
+    <div class="partners" id="partners"></div>
+    <p id="foot-text"></p>
+  </div>
 </footer>
 <script src="assets/content.js"></script>
 <script src="assets/app.js"></script>

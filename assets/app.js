@@ -9,7 +9,8 @@
   const drive = id => `https://drive.google.com/file/d/${id}/view`;
   const preview = id => `https://drive.google.com/file/d/${id}/preview`;
   const att = id => K.attitudes.find(a => a.id === id);
-  const badge = id => { const a = att(id); return a ? `<span class="badge" style="background:${a.color}">${a.name}</span>` : ""; };
+  const badge = id => { const a = att(id); return a ? `<span class="badge ${a.id}">${a.name}</span>` : ""; };
+  const ext = `target="_blank" rel="noopener"`;
 
   // ---------- Language ----------
   let lang = store.get("lang", "en");
@@ -74,6 +75,15 @@
               "Hindi nagpe-play ang video? Buksan sa Drive, o hilingin sa may-ari na i-share bilang \"Anyone with the link\"."],
     prepTitle: ["Express Training prep", "Paghahanda sa Express Training"],
     allModules: ["All module files", "Lahat ng module files"],
+    quickRun: ["Slide by slide cues and a 60 minute timer", "Cues bawat slide at 60 minutong timer"],
+    quickStudy: ["Module videos, guides and practice run", "Module videos, guides at practice run"],
+    quickKeys: ["Red flags, Scam or Legit, card sort", "Red flags, Scam or Legit, card sort"],
+    quickHot: ["1326, PNP-ACG, NBI and where to report", "1326, PNP-ACG, NBI at saan magre-report"],
+    quickCheck: ["What to do before and after", "Gagawin bago at pagkatapos"],
+    watch: ["Watch the module video", "Panoorin ang module video"], watchSub: ["Loads from Google Drive", "Galing sa Google Drive"],
+    files: ["Files", "Files"], studyProgress: ["Your progress", "Progress mo"],
+    stepsLeft: ["Express modules first: 2 and 4 are what you will teach.", "Unahin ang Express modules: 2 at 4 ang ituturo mo."],
+    min: ["min", "min"], online2: ["Online", "Online"],
     footer: ["Scam Ready ASEAN is a programme of the ASEAN Foundation with support from Google.org, implemented in the Philippines by SmartCT. Curriculum by the Internet Society (ISOC), enhanced by the Global Cyber Alliance (GCA). Used under license. For Master Trainers. Verify hotline numbers before each session.",
              "Ang Scam Ready ASEAN ay programa ng ASEAN Foundation, with support from Google.org, at ipinapatupad sa Pilipinas ng SmartCT. Curriculum ng Internet Society (ISOC), pinahusay ng Global Cyber Alliance (GCA). Used under license. Para sa Master Trainers. I-verify ang hotlines bago ang bawat session."]
   };
@@ -85,27 +95,34 @@
   function home() {
     if (!pref.audience || !pref.mode) return onboarding();
     const a = K.audiences.find(x => x.id === pref.audience);
+    const q = (href, icon, key, sub) => `<a href="${href}"><i aria-hidden="true">${icon}</i><b>${u(key)}</b><span>${u(sub)}</span></a>`;
     return `
-      <div class="card">
-        <p class="muted small">${u("nextSession")}</p>
-        <h1>${esc(a.name)} &middot; ${pref.mode === "online" ? "Online" : u("f2f")}</h1>
+      <section class="card hero">
+        <p class="eyebrow">${u("nextSession")}</p>
+        <h1>${esc(a.name)} &middot; ${pref.mode === "online" ? u("online2") : u("f2f")}</h1>
+        <p><span class="chip">Module 2 &middot; Identify</span><span class="chip">Module 4 &middot; Respond &amp; Report</span><span class="chip">60 ${u("min")}</span></p>
         <p>${u("twoSkills")}</p>
         <div class="row">
-          <a class="btn" href="${drive(a.decks[pref.mode])}" target="_blank" rel="noopener">${u("openDeck")}</a>
-          <a class="btn alt" href="#/run">${u("run")}</a>
-          <a class="btn alt" href="#/checklist">${u("preCheck")}</a>
+          <a class="btn big" href="${drive(a.decks[pref.mode])}" ${ext}>${u("openDeck")} &#8599;</a>
           <button class="btn alt" data-act="reset">${u("change")}</button>
         </div>
-        <p class="small muted">${u("tip")}: ${t(a.tip)}</p>
-      </div>
-      <h2>${u("attitudes")}</h2>
+        <p class="tip"><b>${u("tip")}:</b> ${t(a.tip)}</p>
+      </section>
+      <nav class="quick" aria-label="Shortcuts">
+        ${q("#/run", "&#9201;", "run", "quickRun")}
+        ${q("#/study", "&#9654;", "study", "quickStudy")}
+        ${q("#/keys", "&#10003;", "keys", "quickKeys")}
+        ${q("#/hotlines", "&#9742;", "hotlines", "quickHot")}
+        ${q("#/checklist", "&#9744;", "checklist", "quickCheck")}
+      </nav>
+      <h2 class="section-title">${u("attitudes")}</h2>
       <div class="grid g4">${K.attitudes.map(x => `
-        <div class="att" style="background:${x.color}">
+        <div class="att ${x.id}">
           <h3>${x.name}</h3>
           <ul>${x.points.map(p => `<li>${t(p)}</li>`).join("")}</ul>
           <em>${t(x.line)}</em>
         </div>`).join("")}</div>
-      <div class="card" style="margin-top:16px">
+      <div class="card" style="margin-top:var(--s4)">
         <h2>${u("glance")}</h2>
         ${timeline()}
       </div>`;
@@ -114,25 +131,27 @@
   function onboarding() {
     const step = pref.audience ? 2 : 1;
     return `
-      <div class="card" style="max-width:680px;margin:30px auto">
-        <p class="muted small">${u("step")} ${step} ${u("of")} 2</p>
+      <div class="card onboard">
+        <div class="steps" aria-hidden="true"><span class="${pref.audience ? "on" : ""}"></span><span class="${pref.mode ? "on" : ""}"></span></div>
+        <p class="eyebrow">${u("step")} ${step} ${u("of")} 2</p>
         <h1>${u("welcome")}</h1>
-        <p>${u("welcomeSub")}</p>
-        <p class="warn">${u("newKit")}</p>
-        <h3 style="margin-top:18px">${u("language")}</h3>
+        <p class="muted">${u("welcomeSub")}</p>
+        <p class="notice">${u("newKit")}</p>
+        <div class="q"><h3><span class="num">1</span>${u("language")}</h3>
         <div class="seg">
-          <button data-lang="en" class="${lang === "en" ? "on" : ""}">English</button>
-          <button data-lang="tl" class="${lang === "tl" ? "on" : ""}">Taglish</button>
+          <button data-lang="en" aria-pressed="${lang === "en"}" class="${lang === "en" ? "on" : ""}">English</button>
+          <button data-lang="tl" aria-pressed="${lang === "tl"}" class="${lang === "tl" ? "on" : ""}">Taglish</button>
         </div>
-        <h3 style="margin-top:18px">${u("audience")}</h3>
-        <div class="seg">${K.audiences.map(a => `<button data-aud="${a.id}" class="${pref.audience === a.id ? "on" : ""}">${a.name}</button>`).join("")}</div>
-        <h3 style="margin-top:18px">${u("how")}</h3>
-        <div class="seg">
-          <button data-mode="online" class="${pref.mode === "online" ? "on" : ""}">${u("online")}</button>
-          <button data-mode="f2f" class="${pref.mode === "f2f" ? "on" : ""}">${u("f2f")}</button>
         </div>
-        <div class="row" style="margin-top:22px">
-          <button class="btn" data-act="go" ${pref.audience && pref.mode ? "" : "disabled"}>${u("go")}</button>
+        <div class="q"><h3><span class="num">2</span>${u("audience")}</h3>
+        <div class="choices">${K.audiences.map(a => `<button data-aud="${a.id}" aria-pressed="${pref.audience === a.id}" class="${pref.audience === a.id ? "on" : ""}">${a.name}</button>`).join("")}</div></div>
+        <div class="q"><h3><span class="num">3</span>${u("how")}</h3>
+        <div class="choices">
+          <button data-mode="online" aria-pressed="${pref.mode === "online"}" class="${pref.mode === "online" ? "on" : ""}">${u("online")}</button>
+          <button data-mode="f2f" aria-pressed="${pref.mode === "f2f"}" class="${pref.mode === "f2f" ? "on" : ""}">${u("f2f")}</button>
+        </div></div>
+        <div class="row" style="margin-top:var(--s5)">
+          <button class="btn big" data-act="go" ${pref.audience && pref.mode ? "" : "disabled"}>${u("go")}</button>
         </div>
       </div>`;
   }
@@ -140,93 +159,115 @@
   function timeline() {
     const colors = ["#14324f", "#3a86c8", "#5aa2dc", "#f2a541", "#2f9e6b", "#f2a541", "#e0563b", "#14324f"];
     return `<div class="bar">${K.parts.map((p, i) => `<span title="${esc(p.name)} ${p.min} min" style="width:${p.min / 60 * 100}%;background:${colors[i]}"></span>`).join("")}</div>
-      <table style="margin-top:10px"><tr><th>${u("part")}</th><th>${u("slides")}</th><th>${u("time")}</th></tr>
-      ${K.parts.map(p => `<tr><td>${esc(p.name)}</td><td>${p.slides}</td><td>${p.min} min</td></tr>`).join("")}</table>`;
+      <div class="table-wrap"><table style="margin-top:10px"><tr><th>${u("part")}</th><th>${u("slides")}</th><th>${u("time")}</th></tr>
+      ${K.parts.map(p => `<tr><td>${esc(p.name)}</td><td>${p.slides}</td><td>${p.min} min</td></tr>`).join("")}</table></div>`;
   }
 
   function study() {
     const done = store.get("study", {});
     const ids = [...K.modules.map(m => "m" + m.n), ...K.prep.map(p => p.id)];
     const n = ids.filter(id => done[id]).length;
-    const tick = id => `<label class="small"><input type="checkbox" data-study="${id}" ${done[id] ? "checked" : ""}> ${u("doneLbl")}</label>`;
+    const pct = Math.round(n / ids.length * 100);
+    const tick = (id, label) => `<label class="tick"><input type="checkbox" data-study="${id}" ${done[id] ? "checked" : ""} aria-label="${u("doneLbl")}: ${esc(label)}"> ${u("doneLbl")}</label>`;
     return `
-      <h1>${u("studyTitle")}</h1>
-      <p class="muted">${u("studySub")}</p>
-      <div class="card">
-        <b>${n} / ${ids.length} ${u("done")}</b>
-        <div class="bar" style="margin-top:8px"><span style="width:${n / ids.length * 100}%;background:var(--magsumbong)"></span></div>
-        <p class="small" style="margin:8px 0 0"><a href="${K.modulesFolder}" target="_blank" rel="noopener">${u("allModules")}</a></p>
+      <div class="page-head">
+        <h1>${u("studyTitle")}</h1>
+        <p class="muted">${u("studySub")}</p>
       </div>
-      ${K.modules.map(m => `
-        <div class="card part" style="border-left-color:${done["m" + m.n] ? "var(--magsumbong)" : m.express ? "var(--magduda)" : "var(--line)"}">
-          <div class="row" style="justify-content:space-between;margin:0">
-            <h2 style="margin:0">${u("moduleWord")} ${m.n}: ${esc(m.name)} ${m.express ? `<span class="badge" style="background:var(--magduda)">${u("express")}</span>` : ""}</h2>
-            ${tick("m" + m.n)}
+      <div class="card progress">
+        <div class="ring" style="--p:${pct}" role="img" aria-label="${n} / ${ids.length} ${u("done")}"><b>${pct}%</b></div>
+        <div class="grow">
+          <p class="eyebrow">${u("studyProgress")}</p>
+          <b>${n} / ${ids.length} ${u("done")}</b>
+          <p class="small muted" style="margin:4px 0 0">${u("stepsLeft")}</p>
+        </div>
+        <a class="btn alt sm" href="${K.modulesFolder}" ${ext}>${u("allModules")} &#8599;</a>
+      </div>
+      ${K.modules.map(m => {
+        const id = "m" + m.n, title = `${u("moduleWord")} ${m.n}: ${m.name}`;
+        return `
+        <article class="card module ${m.express ? "express" : ""} ${done[id] ? "isdone" : ""}">
+          <div class="num" aria-hidden="true">${done[id] ? "&#10003;" : m.n}</div>
+          <div>
+            <div class="module-top">
+              <div>
+                <h2>${esc(title)}</h2>
+                ${m.express ? `<span class="badge express">${u("express")}</span>` : ""}
+              </div>
+              ${tick(id, title)}
+            </div>
+            <p style="margin-top:8px">${t(m.about)}</p>
+            <div id="v${m.n}">
+              <button class="poster" data-video="${m.video}" data-slot="v${m.n}">
+                <span class="play" aria-hidden="true">&#9654;</span>
+                <span><b>${u("watch")}</b><small>${u("watchSub")}</small></span>
+              </button>
+            </div>
+            <p class="small muted" style="margin:0">${u("vidNote")} <a href="${drive(m.video)}" ${ext}>${u("openDrive")}</a></p>
+            <div class="files" aria-label="${u("files")}">${m.files.map(f => `<a href="${drive(f[1])}" ${ext}><i>${f[0] === "guide" ? "Guide" : f[0] === "focus" ? "PH" : "Sheet"}</i>${u(f[0])}${f[2] ? ": " + esc(f[2]) : ""}</a>`).join("")}</div>
           </div>
-          <p>${t(m.about)}</p>
-          <details ${m.express && !done["m" + m.n] ? "open" : ""}>
-            <summary class="small" style="cursor:pointer;margin-bottom:10px">Video</summary>
-            <div class="video"><iframe src="${preview(m.video)}" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
-            <p class="small muted">${u("vidNote")} <a href="${drive(m.video)}" target="_blank" rel="noopener">${u("openDrive")}</a></p>
-          </details>
-          <div class="row">${m.files.map(f => `<a class="btn alt" href="${drive(f[1])}" target="_blank" rel="noopener">${u(f[0])}${f[2] ? ": " + esc(f[2]) : ""}</a>`).join("")}</div>
-        </div>`).join("")}
-      <h2 style="margin-top:24px">${u("prepTitle")}</h2>
+        </article>`;
+      }).join("")}
+      <h2 class="section-title">${u("prepTitle")}</h2>
       ${K.prep.map((p, i) => `
-        <div class="card part" style="border-left-color:${done[p.id] ? "var(--magsumbong)" : "var(--line)"}">
-          <div class="row" style="justify-content:space-between;margin:0">
-            <h3 style="margin:0">${i + 1}. ${t(p.title)}</h3>${tick(p.id)}
+        <article class="card module ${done[p.id] ? "isdone" : ""}">
+          <div class="num" aria-hidden="true">${done[p.id] ? "&#10003;" : i + 1}</div>
+          <div>
+            <div class="module-top">
+              <h3>${t(p.title)} <span class="muted small" style="font-weight:400">&middot; ${p.mins} min</span></h3>
+              ${tick(p.id, L(p.title))}
+            </div>
+            <p style="margin-top:6px">${t(p.what)}</p>
+            ${p.url ? `<a class="btn alt sm" href="${p.url}" ${ext}>${u("open")} &#8599;</a>` : `<a class="btn alt sm" href="#/run">${u("run")}</a>`}
           </div>
-          <p>${t(p.what)} <span class="muted small">(${p.mins} min)</span></p>
-          ${p.url ? `<a class="btn alt" href="${p.url}" target="_blank" rel="noopener">${u("open")}</a>` : `<a class="btn alt" href="#/run">${u("run")}</a>`}
-        </div>`).join("")}`;
+        </article>`).join("")}`;
   }
 
   function kit() {
     return `
-      <h1>${u("kit")}</h1>
-      <p class="muted">${u("viewOnly")}</p>
+      <div class="page-head"><h1>${u("kit")}</h1>
+      <p class="notice">${u("viewOnly")}</p></div>
       <div class="card">
         <h2>${u("decks")}</h2>
-        <table><tr><th>${u("audienceCol")}</th><th>Online (47 slides)</th><th>${u("f2f")} (49 slides)</th></tr>
-        ${K.audiences.map(a => `<tr${a.id === pref.audience ? ' style="background:#f3f8ff"' : ""}><td><b>${a.name}</b></td>
+        <div class="table-wrap"><table><tr><th>${u("audienceCol")}</th><th>Online (47 slides)</th><th>${u("f2f")} (49 slides)</th></tr>
+        ${K.audiences.map(a => `<tr${a.id === pref.audience ? ' class="mine"' : ""}><td><b>${a.name}</b></td>
           <td><a href="${drive(a.decks.online)}" target="_blank" rel="noopener">${u("openDeckShort")}</a></td>
           <td><a href="${drive(a.decks.f2f)}" target="_blank" rel="noopener">${u("openDeckShort")}</a></td></tr>`).join("")}
-        </table>
+        </table></div></div>
         <p class="small"><a href="${K.script}" target="_blank" rel="noopener">${u("scriptLink")}</a> &middot;
         <a href="${K.folder}" target="_blank" rel="noopener">${u("kitFolder")}</a></p>
       </div>
       <div class="card">
         <h2>${u("worksheets")}</h2>
-        <table><tr><th>${u("material")}</th><th>${u("when")}</th><th></th></tr>
+        <div class="table-wrap"><table><tr><th>${u("material")}</th><th>${u("when")}</th><th></th></tr>
         ${K.printables.map(p => `<tr><td>${esc(p.name)}</td><td>${t(p.use)}</td><td><a href="${drive(p.id)}" target="_blank" rel="noopener">${u("openPdf")}</a></td></tr>`).join("")}
-        </table>
+        </table></div>
       </div>
       <div class="card">
         <h2>${u("linksPaste")}</h2>
-        <table><tr><th>${u("link")}</th><th>${u("when")}</th><th></th></tr>
-        ${K.links.map(l => `<tr><td>${esc(l.name)}</td><td>${t(l.when)}</td><td>${l.url ? `<a href="${l.url}" target="_blank" rel="noopener">${u("open")}</a> <button class="btn alt small" data-copy="${l.url}">${u("copy")}</button>` : `<span class="muted small">${u("waiting")}</span>`}</td></tr>`).join("")}
-        </table>
+        <div class="table-wrap"><table><tr><th>${u("link")}</th><th>${u("when")}</th><th></th></tr>
+        ${K.links.map(l => `<tr><td>${esc(l.name)}</td><td>${t(l.when)}</td><td>${l.url ? `<a href="${l.url}" target="_blank" rel="noopener">${u("open")}</a> <button class="btn alt sm" data-copy="${l.url}">${u("copy")}</button>` : `<span class="muted small">${u("waiting")}</span>`}</td></tr>`).join("")}
+        </table></div>
       </div>`;
   }
 
   function run() {
     const f2f = pref.mode === "f2f";
     return `
-      <div class="row" style="justify-content:space-between">
+      <div class="run-head page-head">
         <div><h1>${u("run")}</h1><p class="muted">${u("runSub")} ${f2f ? u("f2fShown") : ""}</p></div>
-        <div class="card no-print" style="margin:0;text-align:center;min-width:200px">
+        <div class="card no-print timer-card" role="timer" aria-label="Session timer">
           <div class="timer" id="t">${fmt(tLeft)}</div>
           <div class="row" style="justify-content:center;margin:6px 0 0">
             <button class="btn" data-act="tstart">${tId ? u("pause") : u("start")}</button><button class="btn alt" data-act="treset">${u("reset")}</button>
           </div>
         </div>
       </div>
-      <div class="card"><b>${u("short")}</b><ul>${K.shortOnTime.map(s => `<li>${t(s)}</li>`).join("")}</ul></div>
+      <details class="card"><summary><b>${u("short")}</b></summary><ul>${K.shortOnTime.map(s => `<li>${t(s)}</li>`).join("")}</ul></details>
       ${K.parts.map((p, i) => `
         <div class="card part">
-          <div class="part-head" data-toggle="${i}"><h2>${esc(p.name)}</h2><span class="muted">${u("slides")} ${p.slides} &middot; ${p.min} min</span></div>
-          <div id="p${i}">
+          <button class="part-head" data-toggle="${i}" aria-expanded="true" aria-controls="p${i}"><h2>${esc(p.name)}</h2><span class="muted small">${u("slides")} ${p.slides} &middot; ${p.min} min <span class="chev" aria-hidden="true">&#9662;</span></span></button>
+          <div id="p${i}" class="part-body">
           ${p.items.map(it => `
             <div class="slide"><div class="n">${it.s}</div><div>
               <div><b>${esc(it.t)}</b> ${it.badge ? badge(it.badge) : ""}</div>
@@ -243,7 +284,7 @@
   function keys() {
     const pile = (cls, title, ids) => ids ? `<div class="card pile ${cls}"><h3>${title}</h3><ol>${ids.map(n => `<li value="${n}">${esc(K.cards[n])}</li>`).join("")}</ol></div>` : "";
     return `
-      <h1>${u("keys")}</h1>
+      <div class="page-head"><h1>${u("keys")}</h1></div>
       <div class="card">
         <h2>Spot the Red Flags</h2>
         <p class="muted small">${u("rfSub")}</p>
@@ -252,10 +293,10 @@
       </div>
       <div class="card">
         <h2>Scam or Legit?</h2>
-        <table><tr><th>#</th><th>${u("answer")}</th><th>${u("why")}</th></tr>
-        ${K.scamOrLegit.map((s, i) => `<tr><td>${i + 1}</td><td>${t(s.ans)} ${badge(s.badge)}</td><td>${t(s.why)}</td></tr>`).join("")}</table>
+        <div class="table-wrap"><table><tr><th>#</th><th>${u("answer")}</th><th>${u("why")}</th></tr>
+        ${K.scamOrLegit.map((s, i) => `<tr><td>${i + 1}</td><td>${t(s.ans)} ${badge(s.badge)}</td><td>${t(s.why)}</td></tr>`).join("")}</table></div>
       </div>
-      <h2>${u("sortTitle")}</h2>
+      <h2 class="section-title">${u("sortTitle")}</h2>
       <p class="muted">${u("sortSub")}</p>
       ${K.sorts.map(s => `
         <div class="card">
@@ -273,7 +314,7 @@
       return `<label><input type="checkbox" data-check="${id}" ${done[id] ? "checked" : ""}><span>${t(x)}</span></label>`;
     }).join("");
     return `
-      <div class="row" style="justify-content:space-between"><h1>${u("checklist")}</h1><button class="btn alt no-print" data-act="clearcheck">${u("clearTicks")}</button></div>
+      <div class="row between page-head"><h1 style="margin:0">${u("checklist")}</h1><button class="btn alt no-print" data-act="clearcheck">${u("clearTicks")}</button></div>
       <div class="grid g2">
         <div class="card check"><h2>${u("before")}</h2>${list("b", K.checklist.before)}</div>
         <div class="card check"><h2>${u("after")}</h2>${list("a", K.checklist.after)}</div>
@@ -282,14 +323,14 @@
 
   function hotlines() {
     return `
-      <h1>${u("phHot")}</h1>
-      <p class="muted">${u("phHotSub")}</p>
-      <div class="grid g2">${K.hotlines.map(h => `<div class="card"><div class="hot">${t(h.num)}</div><b>${t(h.name)}</b><p class="muted small">${t(h.note)}</p></div>`).join("")}</div>
+      <div class="page-head"><h1>${u("phHot")}</h1>
+      <p class="notice">${u("phHotSub")}</p></div>
+      <div class="grid g2">${K.hotlines.map(h => `<div class="card hot-card"><div class="hot">${t(h.num)}</div><b>${t(h.name)}</b><p class="muted small">${t(h.note)}</p></div>`).join("")}</div>
       <div class="card"><h2>${u("report3")}</h2><ol>${K.reportSteps.map(s => `<li>${L(s)}</li>`).join("")}</ol>
         <p class="small muted">${u("not1326")}</p></div>
-      <div class="card"><h2>${u("byType")}</h2><table><tr><th>${u("scam")}</th><th>${u("reportTo")}</th></tr>
+      <div class="card"><h2>${u("byType")}</h2><div class="table-wrap"><table><tr><th>${u("scam")}</th><th>${u("reportTo")}</th></tr>
         ${K.channels.map(r => `<tr><td>${t(r[0])}</td><td>${t(r[1])}</td></tr>`).join("")}
-      </table><p class="small">${u("always")}</p></div>`;
+      </table></div><p class="small">${u("always")}</p></div>`;
   }
 
   // ---------- Router + chrome ----------
@@ -299,9 +340,9 @@
     document.querySelectorAll("#nav a").forEach(a => {
       const key = a.getAttribute("href").replace("#/", "");
       a.textContent = u(key);
-      a.classList.toggle("on", key === r);
+      if (key === r) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
-    document.querySelectorAll("#langswitch button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
+    document.querySelectorAll("#langswitch button").forEach(b => { b.classList.toggle("on", b.dataset.lang === lang); b.setAttribute("aria-pressed", b.dataset.lang === lang); });
     const f = document.getElementById("foot-text"); if (f) f.textContent = u("footer");
   }
   function render(keepScroll) {
@@ -321,13 +362,19 @@
 
   // ---------- Events ----------
   document.addEventListener("click", e => {
+    const sk = e.target.closest(".skip");
+    if (sk) { e.preventDefault(); $app.focus(); return; }
     const b = e.target.closest("button,[data-toggle]");
     if (!b) return;
     if (b.dataset.lang) { lang = b.dataset.lang; store.set("lang", lang); render(true); return; }
     if (!$app.contains(b)) return;
     if (b.dataset.aud) { pref.audience = b.dataset.aud; store.set("pref", pref); render(true); }
     if (b.dataset.mode) { pref.mode = b.dataset.mode; store.set("pref", pref); render(true); }
-    if (b.dataset.toggle) { const p = document.getElementById("p" + b.dataset.toggle); p.hidden = !p.hidden; }
+    if (b.dataset.toggle) { const p = document.getElementById("p" + b.dataset.toggle); p.hidden = !p.hidden; b.setAttribute("aria-expanded", !p.hidden); }
+    if (b.dataset.video) {
+      const slot = document.getElementById(b.dataset.slot);
+      slot.innerHTML = `<div class="video"><iframe src="${preview(b.dataset.video)}" title="${u("watch")}" allow="autoplay; fullscreen" allowfullscreen></iframe></div>`;
+    }
     if (b.dataset.copy) { navigator.clipboard?.writeText(b.dataset.copy); b.textContent = u("copied"); }
     switch (b.dataset.act) {
       case "go": location.hash = "#/home"; render(); break;
