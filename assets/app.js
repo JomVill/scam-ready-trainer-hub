@@ -308,7 +308,7 @@
       <ul class="rows">${K.links.map(l => row(esc(l.name), t(l.when), l.url ? `<a class="btn alt sm" href="${l.url}" ${ext}>${u("open")}</a><button class="btn alt sm" data-copy="${l.url}">${u("copy")}</button>` : `<span class="muted small">${u("waiting")}</span>`)).join("")}</ul>`;
     if (step === 4) body = `
       <h2>${u("t4")}</h2><p class="lede">${u("d4")}</p>
-      <div class="actions"><a class="btn big" href="#/run">${u("run")}</a><a class="btn alt big" href="#/keys">${u("keys")}</a></div>
+      <div class="actions"><a class="btn big" href="#/run">${u("run")}</a><a class="btn alt big" href="#/keys" data-open="keys">${u("keys")}</a></div>
       <h3 class="sub-h">${u("glance")}</h3>
       ${timeline(true)}`;
     if (step === 5) body = `
@@ -361,10 +361,10 @@
         </div>`).join("")}`;
   }
 
-  function keys() {
+  function keys() { return `<div class="page-head"><h1>${u("keys")}</h1></div>${keysBody()}`; }
+  function keysBody() {
     const pile = (cls, title, ids) => ids ? `<div class="pile ${cls}"><h3>${title}</h3><ol>${ids.map(n => `<li value="${n}">${esc(K.cards[n])}</li>`).join("")}</ol></div>` : "";
     return `
-      <div class="page-head"><h1>${u("keys")}</h1></div>
       <div class="card">
         <h2>Spot the Red Flags</h2>
         <p class="muted small">${u("rfSub")}</p>
@@ -432,6 +432,18 @@
 
   const STEP_ICON = ["calendar", "laptop", "folder", "megaphone", "trophy"];
   const AT_ICON = { magdamot: "lock", magduda: "eye", mangisnab: "door", magsumbong: "bell" };
+  // ---------- Modal ----------
+  let modalOpener = null;
+  function openModal(which) {
+    let d = document.getElementById("modal");
+    if (!d) { d = document.createElement("dialog"); d.id = "modal"; d.setAttribute("aria-labelledby", "modal-t"); document.body.appendChild(d); d.addEventListener("close", () => { document.body.classList.remove("noscroll"); if (modalOpener) modalOpener.focus(); }); }
+    modalOpener = document.activeElement;
+    d.innerHTML = `<div class="modal-box"><div class="modal-head"><h2 id="modal-t">${u("keys")}</h2><button class="modal-x" data-close aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button></div><div class="modal-body">${keysBody()}</div></div>`;
+    document.body.classList.add("noscroll");
+    d.showModal();
+    d.querySelector(".modal-body").scrollTop = 0;
+  }
+  function closeModal() { const d = document.getElementById("modal"); if (d && d.open) d.close(); }
   // ---------- Router + chrome ----------
   const routes = { home, study, kit, run, keys, checklist, hotlines };
   function chrome(r) {
@@ -465,6 +477,10 @@
 
   // ---------- Events ----------
   document.addEventListener("click", e => {
+    const op = e.target.closest("[data-open]");
+    if (op) { e.preventDefault(); openModal(op.dataset.open); return; }
+    const mc = e.target.closest("[data-close]");
+    if (mc || e.target.id === "modal") { closeModal(); return; }
     const sk = e.target.closest(".skip");
     if (sk) { e.preventDefault(); $app.focus(); return; }
     const b = e.target.closest("button,[data-toggle]");
