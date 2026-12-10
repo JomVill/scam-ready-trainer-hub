@@ -75,6 +75,9 @@
     openDrive: ["Open in Drive", "Buksan sa Drive"],
     vidNote: ["Video not playing? Open it in Drive, or ask the folder owner to share it as \"Anyone with the link\".",
               "Hindi nagpe-play ang video? Buksan sa Drive, o hilingin sa may-ari na i-share bilang \"Anyone with the link\"."],
+    checkpoint: ["Checkpoint", "Checkpoint"],
+    cpHint: ["Tick Done to unlock the next step.", "I-tick ang Done para mabuksan ang susunod."],
+    cpOk: ["Nice. You can move on.", "Ayos! Puwede nang magpatuloy."],
     prepShort: ["Express prep", "Express prep"],
     prepTitle: ["Express Training prep", "Paghahanda sa Express Training"],
     allModules: ["All module files", "Lahat ng module files"],
@@ -248,7 +251,7 @@
           <a class="small" href="${drive(m.video)}" ${ext}>${u("openDrive")}</a>
         </div>
         <ul class="rows big">${m.files.map(f => row(u(f[0]), f[2] ? esc(f[2]) : "", `<a class="btn alt" href="${drive(f[1])}" ${ext}>${u("open")}</a>`)).join("")}</ul>
-        <div class="wiz-done ${done[id] ? "isdone" : ""}">${tick(id, title)}</div>`;
+        <div class="checkpoint ${done[id] ? "isdone" : ""}"><span class="cp-flag" aria-hidden="true"></span><div><b>${u("checkpoint")}</b><span>${done[id] ? u("cpOk") : u("cpHint")}</span></div>${tick(id, title)}</div>`;
     } else {
       body = `
         <h2 class="wiz-h">${u("prepTitle")}</h2>
@@ -276,7 +279,7 @@
         ${body}
         <div class="wiz-nav">
           ${step > 1 ? `<button class="btn alt" data-sstep="${step - 1}">${u("back")}</button>` : "<span></span>"}
-          ${step < total ? `<button class="btn big" data-sstep="${step + 1}">${u("next")}</button>` : `<a class="btn big" href="#/kit">${u("planTitle")}</a>`}
+          ${step < total ? `<button class="btn big" data-sstep="${step + 1}" ${step <= K.modules.length && !done["m" + step] ? "disabled" : ""}>${u("next")}</button>` : `<a class="btn big" href="#/kit">${u("planTitle")}</a>`}
         </div>
       </section>`;
   }
