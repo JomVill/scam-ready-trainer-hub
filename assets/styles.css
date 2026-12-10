@@ -77,3 +77,14 @@ th{font-size:.78rem;text-transform:uppercase;letter-spacing:.4px;color:var(--mut
 .hot{font-size:1.5rem;font-weight:800;color:var(--brand)}
 footer{max-width:1100px;margin:auto;padding:0 20px 40px;color:var(--muted);font-size:.82rem}
 @media print{header.top,nav,.no-print{display:none}.card{break-inside:avoid}}
+
+/* Language switch */
+.langsw{display:flex;background:rgba(255,255,255,.12);border-radius:8px;padding:3px;gap:2px}
+.langsw button{border:0;background:transparent;color:#cfe0f0;font:inherit;font-size:.85rem;padding:5px 10px;border-radius:6px;cursor:pointer}
+.langsw button.on{background:#fff;color:var(--brand);font-weight:700}
+/* Video */
+.video{position:relative;padding-top:56.25%;border-radius:10px;overflow:hidden;background:#000}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+details summary{font-weight:600}
+.partners{display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.partners img{height:44px;width:auto}
